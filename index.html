@@ -3015,7 +3015,10 @@ function markOverlaps(){
 renderMap=function(){hpHide();_renderMap();editorRefresh();drawCallouts();drawSpawns();markOverlaps()};
 addEventListener("resize",()=>setTimeout(markOverlaps,0));
 const _sync=sync;
-sync=function(){_sync();$("#editorToggle").checked=!!S.editor;editorRefresh()};
+/* on the published site (github.io) editor mode is hidden; it stays on the local copy */
+const ONLINE=/\.github\.io$/i.test(location.hostname);
+if(ONLINE){S.editor=false;$("#editorToggle").closest(".row").style.display="none"}
+sync=function(){if(ONLINE)S.editor=false;_sync();$("#editorToggle").checked=!!S.editor;editorRefresh()};
 
 
 /* ============ RADAR FIT ============
