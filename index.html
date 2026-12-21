@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var _s=JSON.parse(localStorage.getItem("nadeDefteri")||"{}");if(_s.theme)document.documentElement.dataset.theme=_s.theme}catch(e){}</script>
+<title>CS2 Utility Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+	:root{
+	--bg:#101a22;--panel:#18252f;--line:#2a3b48;--text:#e8e4d8;--muted:#8fa0ab;--sand:#d9c7a0;
+	--accent:#e0a43a;
+	--smoke:#b8c4cc;--molly:#ff7a3c;--flash:#ffd84a;--he:#7bd66b;
+	--pinbg:#101a22e6;--radarbg:#0c141a;
+	--head:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+	--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+	}
+	:root[data-theme="light"]{
+	--bg:#ffffff;--panel:#f4f5f7;--line:#dcdfe4;--text:#1d2a33;--muted:#5d6b74;--sand:#4a5a66;
+	--accent:#b87a10;--smoke:#7f8c95;--flash:#d9a800;--he:#3f9b34;
+	--pinbg:#101a22f2;--radarbg:#e9ecf0;
+	}
+	*{box-sizing:border-box}
+	html,body{margin:0}
+	body{background:var(--bg);color:var(--text);font:16px/1.5 var(--body);min-height:100vh}
+	button{font:inherit;color:inherit;cursor:pointer}
+	:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+	h1,h2,h3{font-family:var(--head);font-weight:700;margin:0;line-height:1.05}
+	.wrap{max-width:none;margin:0;padding:16px 32px 48px}
+	.hide{display:none!important}
+
+	.bar{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+	.bar h1{font-size:38px;margin-right:auto}
+	.icon{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px;line-height:1}
+	.icon:hover{border-color:var(--sand)}
+	.tag{color:var(--muted);margin:0 0 16px;max-width:52ch}
+
+	.quizbtn{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 14px 0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:700 20px var(--head);letter-spacing:.01em}
+	.quizbtn:hover{border-color:var(--accent)}
+	.quizbtn svg{width:22px;height:22px;color:var(--accent);flex:none}
+	@media(max-width:520px){.bar{gap:8px}.bar h1{font-size:28px}.quizbtn{padding:0 11px}.quizbtn span{display:none}}
+
+	.grid{display:grid;grid-template-columns:repeat(4,minmax(0,300px));gap:16px;justify-content:start}
+	@media(max-width:1300px){.grid{grid-template-columns:repeat(3,minmax(0,300px))}}
+	@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+	.card{position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:linear-gradient(160deg,var(--mc),#101a22);text-align:left;color:#fff}
+	.card:hover{border-color:var(--sand)}
+	.card .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .3s}
+	.card:hover .bg{transform:scale(1.05)}
+	.card .shade{position:absolute;inset:0;background:linear-gradient(to top,#000d 0%,#0003 45%,#0000 100%)}
+	.card .logo{position:absolute;left:50%;top:36%;width:34%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:grid;place-items:center}
+	.card .logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px #0008)}
+	.card .mono{width:78%;aspect-ratio:1/1;border:3px solid #fffa;border-radius:50%;display:grid;place-items:center;font:700 44px var(--head);background:#0005}
+	.card .txt{position:absolute;left:16px;right:16px;bottom:14px}
+	.card h2{font-size:36px}
+	.card small{color:#e5e5e5;font-size:15px}
+	.badge{position:absolute;top:10px;right:10px;background:#1f9d55;color:#fff;font-style:normal;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+
+	.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:16px}
+	.back{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+	.back:hover{border-color:var(--sand)}
+	.top h1{font-size:clamp(34px,6vw,56px);margin-right:auto}
+	.search{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--text);font:inherit;margin-bottom:12px}
+	.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+	.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px}
+	.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+	.chip img{width:16px;height:16px;padding:3px;box-sizing:content-box;background:#101a22;border-radius:50%}
+	.dot{width:22px;height:22px;border-radius:50%;background:var(--pc);color:#101a22;display:inline-grid;place-items:center}
+	.dot svg{width:13px;height:13px}
+	.layout{display:grid;grid-template-columns:minmax(0,min(900px,calc(100vh - 100px))) minmax(360px,480px);gap:20px;align-items:start;justify-content:start}
+	@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+	.radar{position:sticky;top:12px;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--radarbg)}
+	.radar>div:first-child{position:absolute;inset:0}
+	.radar svg{width:100%;height:100%;display:block}
+	.pin{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:var(--pc);color:#101a22;display:grid;place-items:center;padding:0;line-height:1;box-shadow:0 1px 5px #0009;transition:transform .12s,box-shadow .12s}
+	.pin img{width:20px;height:20px}
+	.pin svg{width:16px;height:16px}
+	.pin:hover{transform:translate(-50%,-50%) scale(1.15)}
+.pin[aria-pressed="true"]{
+  transform:translate(-50%,-50%) scale(1.18);
+  box-shadow:
+    0 0 0 2px rgba(69,223,136,.9),
+    0 0 8px rgba(69,223,136,.55),
+    0 0 16px rgba(69,223,136,.2);
+  z-index:3;
+}
+	.pin.static{pointer-events:none}
+	.pin.guess{background:#101a22;border-color:var(--accent);color:var(--accent);font-weight:700;font-size:18px}
+	.pin.ans{
+  transform:translate(-50%,-50%) scale(1.3);
+  box-shadow:none;
+}
+	.note{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--muted);background:var(--pinbg);padding:3px 8px;border-radius:4px}
+	.side{display:flex;flex-direction:column;gap:14px}
+	.player{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+	.screen{aspect-ratio:16/9;background:#080d11;display:grid;place-items:center;color:#8fa0ab;text-align:center;padding:12px;overflow:hidden}
+	.screen video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+	.info{padding:12px 14px}
+	.info h3{font-size:26px;margin-bottom:2px}
+	.info p{margin:0 0 2px;color:var(--muted)}
+	.difficulty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+	.difficulty-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+	.difficulty-stars{display:inline-flex;align-items:center;gap:3px;font-size:19px;line-height:1;letter-spacing:1px;color:var(--difficulty-color);text-shadow:0 0 10px color-mix(in srgb,var(--difficulty-color) 30%,transparent)}
+	.difficulty-name{font-size:13px;font-weight:700;color:var(--difficulty-color)}
+	.difficulty[data-level="5"] .difficulty-stars{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--difficulty-color) 35%,transparent))}
+	.info .vt,.vt{color:var(--accent);font-weight:600}
+	.throw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+	.throw small{color:var(--muted);margin-right:4px;font-size:14px}
+	.throw i{font-style:normal;color:var(--muted)}
+	kbd{font:600 14px var(--body);background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 9px;color:var(--text)}
+	.combos{margin-top:8px}
+	.radar{scroll-margin-top:12px}
+	.side .top{margin:0}
+	.side .top h1{font-size:42px}
+	.side .search{margin:0;max-width:none}
+	.side .chips{margin:0}
+	@media(max-width:980px){.radar{position:relative;top:0}}
+	.chead{display:flex;align-items:center;gap:8px;font:700 26px var(--head);margin-bottom:8px}
+	.chead svg{width:22px;height:22px;color:var(--accent)}
+	.crow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+	.crow .empty{flex:1}
+	.ccard{flex:none;width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left}
+	.ccard:hover{border-color:var(--sand)}
+	.ccard[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+	.ccard b{font:700 22px var(--head)}
+	.ccard>span:last-child{color:var(--muted);font-size:14px}
+	.cdots{display:flex;padding-right:6px;margin-bottom:2px}
+	.cdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--panel);background:var(--pc);color:#101a22;display:grid;place-items:center;margin-right:-6px}
+	.cdot svg{width:14px;height:14px}
+	.cdot img{width:17px;height:17px}
+	.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+	.links polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;opacity:.85}
+        /* Tekli lineup atış rotası */
+        .links .route-line {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 2.2;
+          stroke-dasharray: 5 4;
+          vector-effect: non-scaling-stroke;
+          opacity: .95;
+        }
+
+        .links .throw-marker {
+          fill: #45df88;
+          stroke: #ffffff;
+          stroke-width: 1;
+          vector-effect: non-scaling-stroke;
+        }
+
+        .links .land-marker {
+          fill: none;
+          stroke: #ff5b5b;
+          stroke-width: 2;
+          vector-effect: non-scaling-stroke;
+        }
+        
+        .links {
+          pointer-events: none;
+        }
+	.list{display:flex;flex-direction:column;gap:8px}
+	.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left}
+	.item:hover{border-color:var(--sand)}
+	.item[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+	.item .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:#101a22}
+	.item .ic svg{width:18px;height:18px}
+	.item .ic img{width:22px;height:22px}
+	.item b{display:block;font-weight:600}
+	.item span{color:var(--muted);font-size:14px}
+	.empty{border:1px dashed var(--line);border-radius:6px;padding:18px;color:var(--muted)}
+	.qhead{display:flex;justify-content:space-between;font:700 24px var(--head);margin-bottom:10px}
+
+	#langGate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;gap:18px;text-align:center;padding:20px}
+	#langGate h1{font-size:clamp(40px,8vw,72px)}
+	#langGate div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+	#langGate button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 34px;font:700 28px var(--head)}
+	#langGate button:hover{border-color:var(--sand)}
+	dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(420px,92vw)}
+	dialog::backdrop{background:#000a}
+	dialog h2{font-size:32px;margin-bottom:14px}
+  .favbtn{height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;gap:8px;font-weight:700}
+  .favbtn:hover,.fav-toggle:hover{border-color:var(--sand)}
+  .favbtn .star{color:#f3c84b;font-size:19px}
+  .fav-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fav-toggle{display:inline-flex;align-items:center;gap:8px;margin:8px 0 10px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+  .fav-toggle .star{font-size:19px;color:#f3c84b}
+  .fav-toggle[aria-pressed="true"]{border-color:#d5ad36;background:color-mix(in srgb,#d5ad36 12%,var(--panel))}
+  #favoritesDialog{width:min(560px,94vw);max-height:min(76vh,720px);overflow:auto}
+  .fav-list{display:grid;gap:8px;max-height:55vh;overflow:auto}
+  .fav-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+  .fav-entry:hover{border-color:var(--accent)}
+  .fav-entry .fav-map{display:block;color:var(--muted);font-size:12px}
+  .fav-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px}
+  .fav-dialog-foot{display:flex;justify-content:flex-end;margin-top:14px}
+  @media(max-width:520px){.favbtn{padding:0 10px}.favbtn .fav-label{display:none}}
+	.row{margin-bottom:16px}
+	.row>b{display:block;margin-bottom:6px}
+	.row .chips{margin:0}
+	.row label{display:flex;gap:10px;align-items:center}
+	.foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+	.foot button{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+	@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+	/* ===== NADE DEFTERI / DESIGN PASS 02 =====
+	Home grid geometry intentionally preserved:
+	4 columns, max 300px per card, left aligned.
+	The open right side remains available for future modules.
+	*/
+	:root {
+	--bg: #0d1217;
+	--panel: #151d24;
+	--line: #2a3740;
+	--text: #edf1eb;
+	--muted: #94a2a8;
+	--sand: #d7e0d3;
+	--accent: #c5ef69;
+	--smoke: #b8c4cc;
+	--molly: #ff7a3c;
+	--flash: #ffd84a;
+	--he: #7bd66b;
+	--pinbg: #10171de8;
+	--radarbg: #090e12;
+	--head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+	--body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+	}
+	:root[data-theme="light"] {
+	--bg: #f8f9f9;
+	--panel: #fff;
+	--line: #d7dfd8;
+	--text: #17211d;
+	--muted: #66736d;
+	--sand: #405247;
+	--accent: #638d2e;
+	--pinbg: #f4f7f2f2;
+	--radarbg: #e5eae4;
+	}
+	html, body { background: var(--bg); }
+	body {
+	color: var(--text);
+	background-image:
+	linear-gradient(rgba(255,255,255,.014) 1px, transparent 1px),
+	linear-gradient(90deg, rgba(255,255,255,.014) 1px, transparent 1px),
+	radial-gradient(ellipse at 8% -10%, rgba(197,239,105,.09), transparent 34rem);
+	background-size: 36px 36px, 36px 36px, auto;
+	}
+	.wrap {
+	max-width: none;
+	margin: 0;
+	padding: 18px 29px 48px;
+	}
+
+	/* Brand header — same controls and same overall header flow */
+	.bar {
+	position: relative;
+	gap: 10px;
+	min-height: 58px;
+	margin-bottom: 20px;
+	padding: 0 0 13px;
+	border-bottom: 1px solid var(--line);
+	}
+.bar h1 {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	margin-right: auto;
+	color: var(--text);
+	font-size: 39px;
+	letter-spacing: -.035em;
+	}
+	.bar h1 button {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	cursor: pointer;
+	}
+	.bar h1 button:hover { color: var(--sand); }
+	.bar h1::before {
+	content: "";
+	width: 7px;
+	height: 29px;
+	border-radius: 2px;
+	background: var(--accent);
+	box-shadow: 0 0 18px rgba(197,239,105,.3);
+	transform: skew(-12deg);
+	}
+	.icon {
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--line);
+	border-radius: 11px;
+	background: var(--panel);
+	color: var(--muted);
+	transition: .2s ease;
+	}
+	.icon:hover {
+	color: var(--accent);
+	border-color: var(--accent);
+	transform: translateY(-2px);
+	}
+	.quizbtn {
+	height: 40px;
+	padding: 0 15px;
+	border: 1px solid #46533c;
+	border-radius: 11px;
+	background: linear-gradient(135deg, rgba(197,239,105,.14), rgba(197,239,105,.035));
+	color: var(--text);
+	font: 700 19px var(--head);
+	transition: .2s ease;
+	}
+	.quizbtn:hover {
+	border-color: var(--accent);
+	box-shadow: 0 5px 18px rgba(0,0,0,.2);
+	transform: translateY(-2px);
+	}
+	.quizbtn svg { color: var(--accent); }
+	.quizbtn { position: relative; }
+	.quizbtn .beta { position: absolute; top: -8px; right: -8px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #0b130d; font: 800 10px/1.5 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+
+	/* Intro line; does not change map grid position or width */
+	.tag {
+	max-width: 60ch;
+	margin: 25px 0 16px;
+	color: var(--muted);
+	font-size: 13px;
+	letter-spacing: .025em;
+	}
+	#home .tag::before {
+	content: "MAP SELECT  /  ";
+	color: var(--accent);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .16em;
+	}
+
+	/* IMPORTANT: preserve the original card sizes and empty right-hand area */
+	.grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 300px));
+	gap: 16px;
+	justify-content: start;
+	align-content: start;
+	}
+	@media(max-width:1300px) {
+	.grid { grid-template-columns: repeat(3, minmax(0, 300px)); }
+	}
+	@media(max-width:900px) {
+	.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media(max-width:520px) {
+	.grid { grid-template-columns: minmax(0, 1fr); }
+	}
+
+	/* Map cards: more deliberate art direction, no card enlargement */
+	.card {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	border: 1px solid #34424a;
+	border-radius: 12px;
+	background: #182229;
+	box-shadow: 0 8px 24px rgba(0,0,0,.17);
+	isolation: isolate;
+	transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+	}
+	.card::before {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	pointer-events: none;
+	border-radius: inherit;
+	background: linear-gradient(145deg, rgba(255,255,255,.10), transparent 24%, transparent 75%, rgba(0,0,0,.2));
+	opacity: .65;
+	}
+	.card::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	left: 14px;
+	top: 14px;
+	width: 24px;
+	height: 3px;
+	border-radius: 5px;
+	background: var(--accent);
+	box-shadow: 0 0 12px rgba(197,239,105,.35);
+	opacity: .9;
+	}
+	.card:hover {
+	border-color: rgba(197,239,105,.8);
+	transform: translateY(-4px);
+	box-shadow: 0 16px 32px rgba(0,0,0,.3), 0 0 0 1px rgba(197,239,105,.08);
+	}
+	.card .bg {
+	filter: saturate(.82) brightness(.82);
+	transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+	}
+	.card:hover .bg {
+	transform: scale(1.045);
+	filter: saturate(1.04) brightness(.94);
+	}
+	.card .shade {
+	background: linear-gradient(180deg, rgba(5,9,12,.03) 20%, rgba(5,9,12,.12) 48%, rgba(5,9,12,.9) 100%);
+	}
+	.card .logo {
+	top: 39%;
+	width: 33%;
+	filter: drop-shadow(0 8px 18px rgba(0,0,0,.42));
+	transition: transform .28s ease, filter .28s ease;
+	}
+	.card:hover .logo {
+	transform: translate(-50%, -53%);
+	filter: drop-shadow(0 10px 22px rgba(0,0,0,.58));
+	}
+	.card .mono {
+	border: 1px solid rgba(255,255,255,.65);
+	background: rgba(8,13,17,.58);
+	backdrop-filter: blur(5px);
+	}
+	.card .txt {
+	z-index: 3;
+	left: 17px;
+	right: 17px;
+	bottom: 16px;
+	}
+	.card h2 {
+	font-size: 35px;
+	letter-spacing: -.025em;
+	text-shadow: 0 2px 14px rgba(0,0,0,.42);
+	}
+	.card small {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	margin-top: 3px;
+	color: rgba(240,244,239,.78);
+	font-size: 12px;
+	letter-spacing: .045em;
+	}
+	.card small::before {
+	content: "";
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 0 8px rgba(197,239,105,.55);
+	}
+	.badge {
+	z-index: 4;
+	top: 13px;
+	right: 13px;
+	padding: 4px 9px;
+	border: 1px solid rgba(255,255,255,.24);
+	border-radius: 6px;
+	background: rgba(197,239,105,.94);
+	color: #17200e;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	}
+
+	/* Consistent polish for the map/lineup view too */
+	.back, .chip, .item, .ccard, .player, .radar, .search, .empty {
+	transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+	}
+	.back {
+	border-radius: 9px;
+	background: var(--panel);
+	}
+	.back:hover { border-color: var(--accent); color: var(--accent); }
+	.search {
+	border-radius: 10px;
+	border-color: var(--line);
+	background: var(--panel);
+	}
+	.search:focus {
+	border-color: var(--accent);
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(197,239,105,.12);
+	}
+	.chip {
+	border-radius: 9px;
+	font-size: 13px;
+	}
+	.chip[aria-pressed="true"] {
+	border-color: var(--accent);
+	background: rgba(197,239,105,.10);
+	color: var(--accent);
+	}
+	.layout {
+	/* Keep the existing map view proportions; no home-page grid changes. */
+	grid-template-columns: minmax(0,min(900px,calc(100vh - 100px))) minmax(360px,480px);
+	gap: 20px;
+	}
+	.radar {
+	border-radius: 10px;
+	border-color: var(--line);
+	box-shadow: 0 12px 30px rgba(0,0,0,.16);
+	}
+	.player {
+	border-radius: 10px;
+	border-color: var(--line);
+	box-shadow: 0 8px 22px rgba(0,0,0,.12);
+	}
+	.info { padding: 14px 16px; }
+	.item {
+	border-radius: 9px;
+	padding: 11px 13px;
+	}
+	.item[aria-pressed="true"] {
+	box-shadow: inset 3px 0 0 var(--accent);
+	}
+	.ccard {
+	border-radius: 10px;
+	}
+	.foot button, #langGate button, dialog {
+	border-radius: 10px;
+	}
+	:focus-visible {
+	outline-color: var(--accent);
+	outline-offset: 3px;
+	}
+	@media(max-width:900px) {
+	.wrap { padding: 16px 20px 40px; }
+	.bar::after { display: none; }
+	}
+	@media(max-width:520px) {
+	.wrap { padding: 14px 14px 32px; }
+	.bar { gap: 7px; }
+	.bar h1 { font-size: 30px; }
+	.bar h1::before { height: 23px; }
+	.quizbtn { padding: 0 10px; }
+	.card { aspect-ratio: 1.18 / 1; }
+	}
+	@media(prefers-reduced-motion:reduce) {
+	*, *::before, *::after { transition-duration: .01ms !important; }
+	}
+
+
+	/* ===== DESIGN PASS 03: requested layout + quiz fixes ===== */
+
+	/* Map cards: one step larger, while retaining four columns and the open right side. */
+	.grid {
+	grid-template-columns: repeat(4, minmax(0, 320px));
+	gap: 17px;
+	justify-content: start;
+	}
+	@media(max-width:1400px) {
+	.grid { grid-template-columns: repeat(3, minmax(0, 320px)); }
+	}
+	@media(max-width:1000px) {
+	.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media(max-width:560px) {
+	.grid { grid-template-columns: minmax(0, 1fr); }
+	}
+
+	/* Give the quiz its own hierarchy instead of inheriting the compact map header. */
+	#quizView {
+	max-width: 1180px;
+	padding-top: 8px;
+	}
+	#quizView > .top {
+	align-items: center;
+	gap: 18px;
+	margin-bottom: 30px;
+	padding-bottom: 19px;
+	border-bottom: 1px solid var(--line);
+	}
+	#quizView > .top h1 {
+	margin-right: auto;
+	font-size: clamp(54px, 6vw, 76px);
+	line-height: .98;
+	letter-spacing: -.025em;
+	}
+	#quizView > .top .back {
+	padding: 10px 17px;
+	font-size: 14px;
+	border-radius: 9px;
+	}
+	#qsetup {
+	max-width: 920px;
+	padding: clamp(22px, 3vw, 36px);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background:
+	radial-gradient(ellipse at 0% 0%, rgba(197,239,105,.09), transparent 55%),
+	var(--panel);
+	box-shadow: 0 16px 40px rgba(0,0,0,.16);
+	}
+	#qsetup::before {
+	content: "TRAINING MODULE  /  UTILITY KNOWLEDGE";
+	display: block;
+	margin-bottom: 14px;
+	color: var(--accent);
+	font: 700 11px var(--body);
+	letter-spacing: .17em;
+	}
+	#qsetup .tag {
+	max-width: none;
+	margin: 0 0 22px;
+	color: var(--text);
+	font: 600 clamp(20px, 2.3vw, 27px)/1.25 var(--body);
+	}
+	#qsetup .qrow {
+	gap: 12px;
+	margin: 0;
+	}
+	#qsetup .chip {
+	min-width: 112px;
+	min-height: 48px;
+	justify-content: center;
+	padding: 10px 20px;
+	border-radius: 10px;
+	border-color: #3b4a43;
+	background: rgba(255,255,255,.025);
+	color: var(--text);
+	font: 700 20px var(--head);
+	transition: .2s ease;
+	}
+	#qsetup .chip:hover {
+	transform: translateY(-2px);
+	border-color: var(--accent);
+	background: rgba(197,239,105,.09);
+	color: var(--accent);
+	}
+	#qplay {
+	max-width: 1180px;
+	}
+	#qplay .qhead {
+	margin: 0 0 18px;
+	padding: 14px 18px;
+	border: 1px solid var(--line);
+	border-radius: 11px;
+	background: var(--panel);
+	font-size: 27px;
+	}
+	#qplay .layout {
+	grid-template-columns: minmax(0, min(680px, 52vw)) minmax(320px, 1fr);
+	gap: 20px;
+	}
+	#qplay .radar {
+	position: relative;
+	top: auto;
+	border-radius: 12px;
+	}
+	#qplay .player {
+	border-radius: 12px;
+	}
+	#qnext {
+	min-height: 48px;
+	border-radius: 10px;
+	border-color: var(--accent);
+	background: rgba(197,239,105,.1);
+	color: var(--text);
+	font-weight: 700;
+	}
+	#qnext:hover {
+	background: rgba(197,239,105,.18);
+	}
+	@media(max-width:980px) {
+	#qplay .layout { grid-template-columns: minmax(0,1fr); }
+	}
+	@media(max-width:600px) {
+	#quizView > .top { gap: 12px; margin-bottom: 20px; }
+	#quizView > .top h1 { font-size: 48px; }
+	#qsetup { padding: 20px; }
+	#qsetup .chip { min-width: 96px; }
+	}
+
+
+	/* ===== DESIGN PASS 04: card proportions, centered quiz, fixed radar ===== */
+
+	/* Home cards: slightly wider, but 20px shorter than the previous pass. */
+	.grid {
+	grid-template-columns: repeat(4, minmax(0, 330px));
+	gap: 17px;
+	justify-content: start;
+	}
+	.card {
+	aspect-ratio: 330 / 380;
+	}
+	@media(max-width:1400px) {
+	.grid { grid-template-columns: repeat(3, minmax(0, 330px)); }
+	}
+	@media(max-width:1000px) {
+	.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media(max-width:560px) {
+	.grid { grid-template-columns: minmax(0, 1fr); }
+	.card { aspect-ratio: 1.18 / 1; }
+	}
+
+	/* Center the complete Mini Quiz setup in the available page area. */
+	#quizView {
+	width: 100%;
+	max-width: none;
+	min-height: calc(100vh - 150px);
+	margin-inline: auto;
+	padding: 12px 0 28px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	}
+	#quizView > .top,
+	#qsetup,
+	#qplay {
+	width: min(100%, 1100px);
+	}
+	#quizView > .top {
+	margin-inline: auto;
+	}
+	#qsetup {
+	max-width: 920px;
+	margin-inline: auto;
+	}
+	#qplay {
+	max-width: 1100px;
+	margin-inline: auto;
+	}
+	#qplay .layout {
+	grid-template-columns: minmax(0, min(680px, 52vw)) minmax(320px, 1fr);
+	}
+	@media(max-width:980px) {
+	#quizView { min-height: calc(100vh - 130px); }
+	#qplay .layout { grid-template-columns: minmax(0, 1fr); }
+	}
+
+	/* ===== MAP DETAIL: fixed LEFT PANE + independently scrolling RIGHT PANE =====
+	The document itself is locked while a map is open. The header and the
+	complete left radar pane stay still; only .side can scroll.
+	*/
+	body.map-open {
+	overflow: hidden;
+	}
+	body.map-open .wrap {
+	height: 100dvh;
+	min-height: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	}
+	body.map-open .bar {
+	flex: 0 0 auto;
+	}
+	body.map-open #mapView {
+	display: block;
+	flex: 1 1 auto;
+	min-height: 0;
+	height: auto;
+	overflow: hidden;
+	}
+	body.map-open #mapView > .layout {
+	display: grid;
+	height: 100%;
+	min-height: 0;
+	grid-template-columns: minmax(0, min(900px, calc(100dvh - 150px))) minmax(360px, 480px);
+	align-items: stretch;
+	gap: 20px;
+	overflow: hidden;
+	}
+	body.map-open #mapView .radar {
+	position: relative;
+	inset: auto;
+	align-self: stretch;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	max-height: none;
+	aspect-ratio: auto;
+	overflow: hidden;
+	}
+	body.map-open #mapView .side {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 0 8px 24px 0;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+	}
+	body.map-open #mapView .side::-webkit-scrollbar { width: 7px; }
+	body.map-open #mapView .side::-webkit-scrollbar-track { background: transparent; }
+	body.map-open #mapView .side::-webkit-scrollbar-thumb {
+	background: var(--line);
+	border-radius: 8px;
+	}
+
+	/* Smaller screens: let the whole page scroll normally instead of squeezing panes. */
+	@media(max-width:980px) {
+	body.map-open {
+	overflow: auto;
+	}
+	body.map-open .wrap {
+	height: auto;
+	min-height: 100dvh;
+	overflow: visible;
+	}
+	body.map-open #mapView {
+	flex: none;
+	height: auto;
+	min-height: 0;
+	overflow: visible;
+	}
+	body.map-open #mapView > .layout {
+	height: auto;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+	overflow: visible;
+	}
+	body.map-open #mapView .radar {
+	position: relative;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	max-height: none;
+	}
+	body.map-open #mapView .side {
+	height: auto;
+	overflow: visible;
+	padding-right: 0;
+	}
+	}
+
+
+	/* ===== V6: stable fixed radar + independently scrolling lineup panel =====
+	Desktop map detail: keep the global header (including Mini Quiz) and radar
+	outside the scroll area. Only the right-hand lineup column may scroll.
+	*/
+	@media (min-width: 981px) {
+	html, body {
+	height: 100%;
+	}
+
+	body.map-open {
+	height: 100dvh;
+	min-height: 0;
+	overflow: hidden;
+	}
+
+	body.map-open .wrap {
+	width: 100%;
+	height: 100dvh;
+	min-height: 0;
+	padding-bottom: 18px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	}
+
+	body.map-open .bar {
+	flex: 0 0 auto;
+	}
+
+	body.map-open #mapView {
+	flex: 1 1 0;
+	min-height: 0;
+	height: 0;
+	overflow: hidden;
+	}
+
+	body.map-open #mapView > .layout {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	grid-template-columns:
+	minmax(0, min(900px, 50vw))
+	minmax(0, 1fr);
+	align-items: stretch;
+	overflow: hidden;
+	}
+
+	body.map-open #mapView .radar {
+	position: relative;
+	inset: auto;
+	align-self: stretch;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	max-height: none;
+	aspect-ratio: auto;
+	overflow: hidden;
+	}
+
+	body.map-open #mapView .side {
+	display: flex;
+	flex: 0 1 auto;
+	flex-direction: column;
+	align-self: stretch;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	padding: 0 8px 24px 0;
+	}
+
+	/* Prevent the contents from compressing to fit: let the side panel scroll. */
+	body.map-open #mapView .side > * {
+	flex: 0 0 auto;
+	}
+
+	body.map-open #mapView .side::-webkit-scrollbar { width: 7px; }
+	body.map-open #mapView .side::-webkit-scrollbar-track { background: transparent; }
+	body.map-open #mapView .side::-webkit-scrollbar-thumb {
+	background: var(--line);
+	border-radius: 8px;
+	}
+	}
+
+
+	/* ===== V9: 5 / 3 / 2 map detail layout ===== */
+	@media (min-width: 981px) {
+	body.map-open #mapView > .layout {
+	display: grid;
+	width: 100%;
+	grid-template-columns:
+	minmax(0, 5fr)
+	minmax(0, 3fr)
+	minmax(0, 2fr);
+	justify-content: stretch;
+	column-gap: 20px;
+	align-items: stretch;
+	}
+
+	body.map-open #mapView .radar {
+	grid-column: 1;
+	}
+
+	body.map-open #mapView .side {
+	grid-column: 2;
+	}
+	}
+
+
+/* Difficulty guide */
+.difficulty-help{
+  display:inline-grid;place-items:center;width:19px;height:19px;margin-left:2px;
+  padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;
+  color:var(--muted);font:700 12px var(--body);line-height:1;cursor:pointer;
+  transition:.18s ease
+}
+.difficulty-help:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.08)}
+#difficultyGuide{width:min(560px,92vw);max-height:min(82vh,720px);overflow:auto}
+#difficultyGuide h2{margin-bottom:6px}
+.difficulty-guide-intro{margin:0 0 18px;color:var(--muted);font-size:14px}
+.difficulty-guide-list{display:grid;gap:10px}
+.difficulty-guide-item{padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--level-color);border-radius:8px;background:color-mix(in srgb,var(--level-color) 5%,var(--panel))}
+.difficulty-guide-head{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.difficulty-guide-stars{color:var(--level-color);font-size:16px;letter-spacing:1px}
+.difficulty-guide-name{color:var(--level-color);font-weight:700}
+.difficulty-guide-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+#closeDifficultyGuide{display:block;margin:16px 0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 15px}
+#closeDifficultyGuide:hover{border-color:var(--accent);color:var(--accent)}
+
+
+/* Utility icons: natural in-game colors, transparent artwork, readable map pins */
+.chip .dot,.item .ic,.cdot{background:transparent!important;border:0!important;border-radius:0!important;color:var(--accent)!important;box-shadow:none!important}
+.chip .dot{width:28px;height:28px;flex:none}
+.chip .dot img{width:28px;height:28px;padding:0;background:transparent;border-radius:0;object-fit:contain;filter:drop-shadow(0 1px 3px #0009)}
+.pin{width:44px;height:44px;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;padding:0;overflow:visible}
+.pin img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 3px #000d)}
+.pin:hover{transform:translate(-50%,-50%) scale(1.15)}
+.pin[aria-pressed="true"]{transform:translate(-50%,-50%) scale(1.2);filter:drop-shadow(0 0 5px #45df88);z-index:3}
+.pin.ans{transform:translate(-50%,-50%) scale(1.3);filter:drop-shadow(0 0 5px #45df88)}
+
+/* Unified custom golden-star utility marks */
+.utility-star{display:block;width:25px;height:25px;overflow:visible;filter:drop-shadow(0 1px 2px #000c) drop-shadow(0 0 1px #fff4)}
+.chip .dot .utility-star{width:25px;height:25px}
+.item .ic .utility-star,.cdot .utility-star{width:25px;height:25px}
+.pin{width:calc(46px * var(--pk,1));height:calc(46px * var(--pk,1))}
+.pin .utility-star{width:calc(37px * var(--pk,1));height:calc(37px * var(--pk,1));filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 1px #fff8)}
+.pin[aria-pressed="true"] .utility-star{filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 4px #45df88)}
+
+.cdot{width:32px;height:32px;margin-right:-2px;padding:1px}
+.cdot img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 3px #0009)}
+.item .ic{width:42px;height:42px;display:grid;place-items:center;flex:none}
+.item .ic img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 3px #0009)}
+
+
+/* Map utility filters: text-only, evenly sized tabs */
+.side .chips{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+  width:100%;
+}
+.side .chips .chip{
+  width:100%;
+  min-width:0;
+  justify-content:center;
+  padding:8px 4px;
+  white-space:nowrap;
+  text-align:center;
+  font-size:clamp(13px, 1.05vw, 15px);
+  font-weight:700;
+  line-height:1.2;
+}
+@media(max-width:420px){
+  .side .chips{gap:5px}
+  .side .chips .chip{padding:7px 2px;font-size:12px}
+}
+
+	/* ===== GLOBAL STICKY HEADER =====
+	Keep the main brand bar and its controls visible while the home/quiz
+	content scrolls. Map detail already locks the page on desktop.
+	*/
+	.bar {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	margin-top: -18px;
+	padding-top: 18px;
+	background: var(--bg);
+	box-shadow: 0 10px 18px rgba(0,0,0,.10);
+	}
+	@media(max-width:600px) {
+		.bar {
+			margin-top: -18px;
+			padding-top: 14px;
+			backdrop-filter: blur(12px);
+		}
+	}
+
+  /* ===== LINEUP INFO: improved readability ===== */
+  .difficulty {
+    gap: 12px;
+    margin: 12px 0 4px;
+  }
+  .difficulty-label {
+    font-size: 14px;
+  }
+  .difficulty-stars {
+    font-size: 22px;
+  }
+  .difficulty-name {
+    font-size: 15px;
+  }
+  .lineup-origin {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .throw {
+    gap: 8px;
+  }
+  .throw small {
+    font-size: 16px;
+  }
+  .throw kbd,
+  .throw kbd {
+    font-size: 16px;
+    padding: 3px 11px;
+  }
+
+
+	/* ===== V10: radar always square (no cropping, stable coordinates) ===== */
+	@media (min-width: 981px) {
+	body.map-open #mapView > .layout { container-type: size; }
+	body.map-open #mapView .radar {
+	align-self: start;
+	justify-self: start;
+	width: 100%;
+	max-width: 100cqh;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	}
+	}
+
+
+/* ===== Editor mode ===== */
+.editor{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.editor h3{font-size:22px;margin:0}
+.editor .ed-step{display:flex;gap:8px;flex-wrap:wrap}
+.editor .ed-step button,.editor .ed-btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;font-weight:600;font-size:14px}
+.editor .ed-step button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.editor .ed-coords{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.editor .ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editor label,.editor .ed-lab{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.editor input[type=text],.editor input[type=number],.editor select,.editor textarea{width:100%;font:inherit;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+.editor textarea{font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical;white-space:pre}
+.editor .ed-full{grid-column:1/-1}
+.editor .ed-chips{display:flex;flex-wrap:wrap;gap:6px}
+.editor .ed-chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.editor .ed-chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.editor .ed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.editor .ed-primary{background:var(--accent);color:#0b130d;border:0;border-radius:8px;padding:8px 16px;font-weight:800}
+.editor .ed-drafts{display:grid;gap:5px}
+.editor .ed-draft{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 8px;border:1px dashed var(--line);border-radius:7px}
+.editor .ed-draft span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor .ed-draft button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1}
+.editor .ed-note{font-size:12px;color:var(--muted);margin:0}
+body.editor-on #radar{cursor:crosshair}
+
+.pin.draft,.pin.pending{pointer-events:none}
+.pin.draft{opacity:.75}
+.pin.draft::after,.pin.pending::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px dashed var(--accent)}
+.pin.pending::after{border-style:solid;border-color:#fff}
+
+/* ===== Quiz setup + multiple choice ===== */
+#qsetup .qlabel{margin:22px 0 10px;color:var(--muted);font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase}
+#qsetup .chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+#qsetup .qdesc{margin:12px 0 0;color:var(--muted);font-size:14px;min-height:21px}
+#qsetup .qstart{margin-top:24px;min-height:50px;padding:0 30px;border:0;border-radius:10px;background:var(--accent);color:#11180b;font:700 22px var(--head);letter-spacing:.02em;transition:transform .15s,box-shadow .15s}
+#qsetup .qstart:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+#qradar.qpin{cursor:crosshair}
+.qopts{display:grid;gap:8px;margin:12px 0 4px}
+.qopt{text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:600;font-size:15px;transition:border-color .15s,background .15s}
+.qopt:hover:not(:disabled){border-color:var(--accent)}
+.qopt:disabled{cursor:default}
+.qopt.right{border-color:#35c979;background:color-mix(in srgb,#35c979 16%,var(--panel))}
+.qopt.wrong{border-color:#eb5757;background:color-mix(in srgb,#eb5757 16%,var(--panel))}
+.side .chips .chip small{margin-left:6px;font-size:12px;font-weight:600;opacity:.55}
+.editor .ed-check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.editor .ed-check b{color:var(--text);font-weight:600;word-break:break-all}
+
+/* ===== Light theme fixes ===== */
+:root[data-theme="light"] .radar{background:#fff;border-color:#d7dfd8}
+:root[data-theme="light"] .quizbtn{border-color:#b9cba6;background:linear-gradient(135deg,rgba(99,141,46,.13),rgba(99,141,46,.03))}
+:root[data-theme="light"] .bar{box-shadow:0 8px 16px rgba(20,30,25,.05)}
+:root[data-theme="light"] .bar h1::before{box-shadow:none}
+:root[data-theme="light"] .card{border-color:#c9d3cb;box-shadow:0 8px 22px rgba(20,30,25,.12)}
+:root[data-theme="light"] .card:hover{border-color:var(--accent);box-shadow:0 16px 30px rgba(20,30,25,.18)}
+:root[data-theme="light"] .chip[aria-pressed="true"]{background:rgba(99,141,46,.10)}
+:root[data-theme="light"] .search:focus{box-shadow:0 0 0 3px rgba(99,141,46,.15)}
+:root[data-theme="light"] #qsetup{background:radial-gradient(ellipse at 0% 0%,rgba(99,141,46,.07),transparent 55%),var(--panel)}
+:root[data-theme="light"] #qsetup .chip{border-color:var(--line);background:#f6f8f5}
+:root[data-theme="light"] #qsetup .chip:hover,:root[data-theme="light"] #qsetup .chip[aria-pressed="true"]{border-color:var(--accent);background:rgba(99,141,46,.10);color:var(--accent)}
+:root[data-theme="light"] #qsetup .qstart{color:#fff}
+:root[data-theme="light"] #qnext{background:rgba(99,141,46,.10)}
+:root[data-theme="light"] #qnext:hover{background:rgba(99,141,46,.18)}
+:root[data-theme="light"] .editor .ed-primary{color:#fff}
+:root[data-theme="light"] .badge{border-color:rgba(0,0,0,.08)}
+
+/* ===== Grouped landing spots ===== */
+.pin .pcount{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);color:#3d2500;font:800 calc(15px * var(--pk,1))/1 var(--body);font-variant-numeric:lining-nums;text-shadow:0 0 3px #fff3b0,0 0 2px #fff3b0;pointer-events:none}
+.tpin{position:absolute;z-index:4;width:calc(20px * var(--pk,1));height:calc(20px * var(--pk,1));padding:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:#45df88;box-shadow:0 1px 5px #000b;transition:transform .12s,box-shadow .12s}
+.tpin:hover{transform:translate(-50%,-50%) scale(1.25)}
+.tpin span{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;padding:1px 7px;border-radius:5px;background:#0d1217e8;color:#edf1eb;font:700 11px/1.5 var(--body);pointer-events:none}
+.links .route-line.dim{opacity:.45;stroke-width:1.6}
+.gopts{display:grid;gap:8px;margin-top:12px}
+.gopt{display:grid;gap:2px;text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);transition:border-color .15s}
+.gopt:hover{border-color:var(--accent)}
+.gopt b{font-weight:700}
+.gopt span{color:var(--muted);font-size:13px}
+.galso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.galso small{color:var(--muted);font-size:13px;margin-right:2px}
+
+/* ===== Header spans full page width (no strip at the left/right edge) ===== */
+.wrap{--wx:29px}
+@media(max-width:900px){.wrap{--wx:20px}}
+@media(max-width:520px){.wrap{--wx:14px}}
+.bar{margin-left:calc(-1 * var(--wx));margin-right:calc(-1 * var(--wx));padding-left:var(--wx);padding-right:var(--wx)}
+
+/* ===== Grid paper also inside the top header =====
+   Body and header share the same viewport-fixed grid, so the lines line up seamlessly. */
+body{background-attachment:fixed}
+.bar{
+background-color:var(--bg);
+background-image:
+linear-gradient(rgba(255,255,255,.014) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.014) 1px, transparent 1px),
+radial-gradient(ellipse at 8% -10%, rgba(197,239,105,.09), transparent 34rem);
+background-size:36px 36px,36px 36px,auto;
+background-attachment:fixed;
+}
+
+/* ===== Map page: info panel sits right next to the radar =====
+   Radar column is exactly as wide as the (square) radar; the info panel keeps
+   its previous width (30% of the row) and simply moves left. */
+@media (min-width: 981px){
+body.map-open #mapView{container-type:size}
+body.map-open #mapView > .layout{
+grid-template-columns:auto calc((100% - 40px) * .3);
+justify-content:start;
+}
+}
+
+/* ===== Fitted radar (frame crops, stage holds map + pins) ===== */
+.radar-stage{position:absolute;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%}
+.radar-stage>div:first-child{position:absolute;inset:0}
+.radar.fitted{aspect-ratio:auto!important;max-width:none!important;flex:none}
+body.map-open #mapView .radar.fitted{align-self:start;justify-self:start}
+@media(max-width:980px){body.map-open #mapView .radar.fitted{aspect-ratio:auto}}
+
+/* ===== T / CT side switch ===== */
+.sideseg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.sideseg button{border:0;background:none;padding:7px 13px;font:700 16px var(--head);color:var(--muted);letter-spacing:.02em}
+.sideseg button+button{border-left:1px solid var(--line)}
+.sideseg button:hover{color:var(--text)}
+.sideseg button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.sideseg button[data-side="T"][aria-pressed="true"]{background:rgba(245,185,27,.16);color:#f5b91b}
+.sideseg button[data-side="CT"][aria-pressed="true"]{background:rgba(93,121,174,.25);color:#8fa8d8}
+#editorPanel .ed-auto{font-weight:500;font-size:12px;color:var(--muted);margin-left:4px}
+/* ===== Sade editör düzeni ===== */
+#editorPanel.editor{gap:0;padding:14px 16px}
+#editorPanel .ed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#editorPanel .ed-head .ed-mode{width:190px}
+#editorPanel .ed-editing{margin-bottom:10px}
+#editorPanel .ed-sec{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+#editorPanel .ed-sech{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+#editorPanel .ed-sech b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#0b130d;font-size:12px;letter-spacing:0}
+#editorPanel .ed-count{margin-left:auto;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+#editorPanel .ed-step button{min-width:96px}
+#editorPanel .ed-ghost{background:transparent;color:var(--muted)}
+#editorPanel .ed-tip{margin:0}
+#editorPanel #edThrowText{margin-top:4px}
+#editorPanel .ed-hint,#editorPanel #edPickInfo{display:block;font-size:12.5px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:normal;line-height:1.4}
+#editorPanel .ed-hint b,#editorPanel #edPickInfo b{color:var(--text)}
+#editorPanel .ed-qrow{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+#editorPanel .ed-qin{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px}
+#editorPanel .ed-qin input{width:90px}
+#editorPanel .ed-qrow .ed-btn:disabled{opacity:.45;cursor:default}
+#editorPanel .ed-more{border-top:1px solid var(--line);padding:10px 0}
+#editorPanel .ed-more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);user-select:none}
+#editorPanel .ed-more summary small{font-weight:500}
+#editorPanel .ed-more[open] summary{margin-bottom:8px}
+#editorPanel .ed-more label{margin-top:8px}
+#editorPanel .ed-save{padding:12px 0 4px;border-top:1px solid var(--line);align-items:center}
+#editorPanel .ed-save .ed-primary{padding:10px 20px;font-size:15px}
+#editorPanel #edMsg{min-height:0;margin:2px 0 6px}
+#editorPanel #edMsg:empty{display:none}
+#editorPanel .ed-outsec .ed-actions{align-items:center}
+#editorPanel .ed-auto,#editorPanel #edPickInfo,#editorPanel .ed-vbtns,#editorPanel .ed-vbtns *{text-transform:none;letter-spacing:normal}
+#editorPanel .ed-auto.hide{display:none}
+#editorPanel .ed-vrow{display:flex;gap:8px;margin-top:4px}
+#editorPanel .ed-vrow input{flex:1;min-width:0}
+#editorPanel .ed-vrow .ed-btn{white-space:nowrap}
+#editorPanel #edPickInfo{display:block;margin:4px 0 0}
+#editorPanel .ed-warn{color:#eb5757;font-weight:700}
+#editorPanel .ed-vprev{margin-top:8px}
+#editorPanel .ed-vprev video{display:block;width:100%;max-height:220px;border-radius:8px;background:#000}
+#editorPanel .ed-vbtns{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}
+#editorPanel .ed-keep{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:13px}
+#editorPanel .ed-tip{margin:6px 0 8px;font-size:13px;color:var(--muted);line-height:1.4}
+#editorPanel .ed-tip b{color:var(--text)}
+#editorPanel #edSide button[data-s="T"][aria-pressed="true"]{border-color:#f5b91b;color:#f5b91b;background:rgba(245,185,27,.12)}
+#editorPanel #edSide button[data-s="CT"][aria-pressed="true"]{border-color:#5d79ae;color:#8fa8d8;background:rgba(93,121,174,.18)}
+
+/* ===== CT colors for routes, throw points and selection glow ===== */
+.links .route-line.ct{stroke:#7fa2e0}
+.links .throw-marker.ct{fill:#5d79ae}
+.tpin.ct{background:#5d79ae}
+.pin.ct[aria-pressed="true"],.pin.ct.ans{filter:drop-shadow(0 0 5px #6f95e8)}
+.pin.ct[aria-pressed="true"] .utility-star{filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 4px #6f95e8)}
+
+/* ===== Radar: no dragging the map image / selecting it ===== */
+.radar,.radar *{-webkit-user-select:none;user-select:none}
+.radar img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+
+/* ===== Bigger click area for throw points (dot itself stays the same size) ===== */
+.tpin::before{content:"";position:absolute;inset:calc(-14px * var(--pk,1));border-radius:50%}
+
+/* ===== CT star number in white ===== */
+.pin.ct .pcount{color:#fff;text-shadow:0 0 3px #1c2b4d,0 0 2px #1c2b4d}
+.pin.flash .pcount,.pin.ct.flash .pcount{top:50%;color:#3a2a00;text-shadow:0 0 3px #fffbe0,0 0 2px #fffbe0}
+.pin.ct.flash .pcount{color:#1c2b4d}
+/* Molotov: ortadaki alev kalsın, sayı sağ alttaki küçük kırmızı rozette */
+.pin.molly .pcount,.pin.ct.molly .pcount{left:auto;top:auto;right:calc(4px * var(--pk,1));bottom:calc(6px * var(--pk,1));transform:none;min-width:calc(16px * var(--pk,1));height:calc(16px * var(--pk,1));padding:0 calc(3px * var(--pk,1));border-radius:999px;background:#e5321f;border:1.5px solid #fff;color:#fff;font-size:calc(11px * var(--pk,1));line-height:calc(13px * var(--pk,1));text-align:center;text-shadow:none;box-shadow:0 1px 3px #000a}
+.pin.he .pcount,.pin.ct.he .pcount{top:50%;color:#4a1a04;text-shadow:0 0 3px #fff0b0,0 0 2px #fff0b0}
+
+/* ===== Callouts ===== */
+.callouts{position:absolute;inset:0;pointer-events:none;z-index:2}
+.callouts span{position:absolute;white-space:pre;text-align:center;color:#fff;font-family:var(--body);font-weight:700;line-height:1;letter-spacing:.01em;
+  text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}
+.radar-stage.co-on .pin,.radar-stage.co-on .tpin{opacity:.38;transition:opacity .15s}
+.radar-stage.co-on .pin:hover,.radar-stage.co-on .tpin:hover,.radar-stage.co-on .pin[aria-pressed="true"]{opacity:1}
+.radar-stage.co-on .links{opacity:.55}
+.co-btn{position:absolute;right:12px;bottom:12px;z-index:6;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(13,18,23,.88);color:#edf1eb;font:600 13px var(--body);backdrop-filter:blur(4px)}
+.co-btn::before{content:"";width:8px;height:8px;border-radius:50%;background:#5b6770}
+.co-btn[aria-pressed="true"]::before{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.co-btn:hover{border-color:var(--accent)}
+
+/* ===== setpos ===== */
+.setpos{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.setpos small{color:var(--muted);font-size:14px}
+.setpos code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px ui-monospace,Consolas,monospace;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.setpos-copy{flex:none;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);border-radius:7px;padding:5px 11px;font-weight:700;font-size:13px}
+.setpos-copy:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.setpos-copy.ok{border-color:#35c979;color:#35c979;background:rgba(53,201,121,.12)}
+
+/* ===== Editor: lineup / combo mode ===== */
+.editor .ed-mode{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.editor .ed-mode button{border:0;background:var(--bg);padding:7px;font-weight:700;font-size:14px;color:var(--muted)}
+.editor .ed-mode button+button{border-left:1px solid var(--line)}
+.editor .ed-mode button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent)}
+.editor.combo-mode .ed-lineonly{display:none}
+.editor .ed-pts{display:grid;gap:6px}
+.editor .ed-pts:empty{display:none}
+.editor .ed-pt{display:grid;grid-template-columns:20px 110px 1fr 26px;gap:6px;align-items:center}
+.editor .ed-pt b{color:var(--accent);text-align:center}
+.editor .ed-pt select,.editor .ed-pt input{width:100%;font:inherit;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+.editor .ed-pt button{border:0;background:none;color:var(--muted);font-size:17px}
+
+/* ===== Editor: edit existing + download ===== */
+.ed-editbtn{margin-top:12px;border:1px dashed var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent);border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px}
+.ed-editbtn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.editor .ed-editing{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#e2b93b 14%,var(--bg));border:1px solid #e2b93b;font-size:14px}
+.editor .ed-editing b{color:#e2b93b}
+.editor.editing .ed-mode{opacity:.45;pointer-events:none}
+.editor .ed-dl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
+.editor .ed-dl span{font-size:12px;color:var(--muted)}
+
+/* ===== Editor combo mode: hide normal lineups so only the combo being built is visible ===== */
+body.combo-edit #radar .pin:not(.draft):not(.pending),body.combo-edit #radar .tpin,body.combo-edit #radar .links:not(.ed-links){display:none}
+
+.editor .ed-dl .ed-btn{padding:8px 12px}
+
+/* ===== Overlapping markers: see-through so both stay readable ===== */
+#radar .pin.overlap,#radar .tpin.overlap{opacity:.72;transition:opacity .12s}
+#radar .pin.overlap:hover,#radar .tpin.overlap:hover,#radar .pin.overlap[aria-pressed="true"]{opacity:1;z-index:6}
+
+/* ===== Video speed bar ===== */
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--panel))}
+.vrates{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vrates button{border:0;background:none;padding:4px 11px;font:700 13px var(--body);color:var(--muted)}
+.vrates button+button{border-left:1px solid var(--line)}
+.vrates button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.vkeys{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vkeys kbd{font:600 11px var(--body);padding:0 5px;border-bottom-width:2px;border-radius:4px}
+
+/* ===== Hover preview ===== */
+.hprev{position:absolute;z-index:20;width:270px;border-radius:10px;overflow:hidden;background:rgba(13,18,23,.96);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);pointer-events:none}
+.hprev .hp-media{position:relative;aspect-ratio:16/9;background:#05080a}
+.hprev video{width:100%;height:100%;display:block;object-fit:cover}
+.hprev .hp-miss{display:none;position:absolute;inset:0;place-items:center;color:#8fa0ab;font-size:12px}
+.hprev.novid video{display:none}.hprev.novid .hp-miss{display:grid}
+.hprev .hp-txt{padding:8px 10px;display:grid;gap:2px}
+.hprev .hp-txt b{color:#edf1eb;font-size:14px}
+.hprev .hp-txt span{color:#94a2a8;font-size:12px}
+.hprev .hp-list{display:none}
+.hprev.is-list .hp-media,.hprev.is-list .hp-txt{display:none}
+.hprev.is-list .hp-list{display:grid;gap:6px;padding:10px 12px}
+.hprev .hp-list>b{color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.hprev .hp-list div{color:#edf1eb;font-size:13.5px;font-weight:600;display:grid}
+.hprev .hp-list div span{color:#94a2a8;font-size:12px;font-weight:500}
+
+/* ===== Quiz: timer, best score ===== */
+#qplay .qhead{position:relative;overflow:hidden}
+#qtime{font-variant-numeric:tabular-nums;color:var(--accent)}
+#qtime.low{color:#eb5757}
+.qbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent);transition:width .1s linear}
+#qsetup .qbest{margin:18px 0 0;color:var(--muted);font-size:14px}
+#qsetup .qbest b{color:var(--accent)}
+.qnewbest{color:#f3c84b!important;font-weight:700;font-size:16px}
+
+/* ===== Editor: quiz stop setter under the video ===== */
+.vqstop{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:7px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.vqstop b{color:var(--accent)}
+.vqstop em{color:#e2b93b;font-style:normal;font-size:12px}
+.vqstop button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 10px;font-weight:700;font-size:12.5px}
+.vqstop button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== Quiz: throw-cam mask ===== */
+#qscreen{position:relative}
+#qscreen:has(video){padding:0}
+.qmask{position:absolute;z-index:2;display:grid;place-items:center;background:rgba(8,12,16,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.08);pointer-events:none}
+.qmask span{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:rgba(237,241,235,.6)}
+
+/* ===== Quiz play: bigger video + answers (proportional) ===== */
+#quizView > .top,#qplay{width:min(100%,1560px);max-width:1560px}
+#qplay .layout{grid-template-columns:minmax(0,min(720px,calc(100vh - 250px),46vw)) minmax(380px,640px);gap:24px;justify-content:center}
+#quizView.playing{justify-content:flex-start;min-height:0;padding-top:4px}
+#quizView.playing > .top{margin-bottom:14px;padding-bottom:10px}
+#quizView.playing > .top h1{font-size:34px}
+#quizView.playing #qplay .qhead{margin-bottom:14px;padding:10px 16px;font-size:24px}
+#qplay .info{padding:18px 22px}
+#qplay .info h3{font-size:32px;margin-bottom:4px}
+#qplay .info p{font-size:16px}
+#qplay .qopts{gap:10px;margin:16px 0 6px}
+#qplay .qopt{font-size:17.5px;padding:14px 18px;border-radius:10px}
+#qplay .throw small,#qplay .throw kbd{font-size:16px}
+#qnext{font-size:17px;min-height:54px}
+.qmask span{font-size:13px}
+@media(max-width:980px){#qplay .layout{grid-template-columns:minmax(0,1fr)}}
+/* ===== Quiz play: auto-fit so video + all answers are always on screen ===== */
+#qplay .layout{grid-template-columns:var(--qrs,min(680px,46vw)) var(--qvw,600px);gap:22px;justify-content:center;align-items:start}
+#qplay .side{gap:10px}
+#qplay .info{padding:14px 18px}
+#qplay .info h3{font-size:28px;margin-bottom:2px;line-height:1.15}
+#qplay .info p{font-size:15px;margin:2px 0}
+#qplay .info p.qd{font-size:14px;color:var(--muted)}
+#qplay .qopts{gap:8px;margin:12px 0 4px}
+#qplay .qopt{font-size:16.5px;padding:11px 16px;line-height:1.25}
+#qplay .qopts.two{grid-template-columns:1fr 1fr}
+#qplay #qscreen{margin-inline:auto}
+#qplay .qopts.two .qopt{font-size:16.5px;padding:11px 14px}
+#qplay .throw{margin-top:8px}
+#qplay .throw small,#qplay .throw kbd{font-size:15px}
+#qnext{font-size:17px;min-height:50px}
+#qplay #qnext.hide{display:block!important;visibility:hidden}
+#quizView.playing{padding-bottom:0}
+#quizView.playing > .top{display:none}
+#qplay .qhl{display:flex;align-items:center;gap:14px}
+#qquit{display:none;min-height:34px;padding:0 14px;font-size:14px}
+#quizView.playing #qquit{display:inline-flex;align-items:center}
+#quizView.playing #qplay .qhead{margin-bottom:14px;padding:8px 16px 8px 8px;font-size:22px;align-items:center}
+#qplay .info h3 small.vt{font:600 15px var(--body);margin-left:10px;vertical-align:middle}
+body:has(#quizView.playing) .wrap{padding-bottom:0}
+/* ===== Crosshair overlay on videos (not in fullscreen: there the video itself is fullscreen) ===== */
+#screen,#qscreen{position:relative}
+#screen:has(video){padding:0}
+#screen video{display:block;width:100%;height:100%;object-fit:contain}
+.xhair{position:absolute;left:50%;top:50%;z-index:2;width:clamp(26px,5.6%,42px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.xhair svg{display:block;width:100%;height:100%;overflow:visible}
+body.no-xhair .xhair{display:none}
+#screen{container-type:inline-size}
+.vcap{position:absolute;left:50%;bottom:max(62px,18%);transform:translateX(-50%);z-index:3;max-width:72%;width:max-content;padding:.45em .9em;border-radius:.6em;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:clamp(10px,2.2cqw,15px);font-weight:600;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.vfs{position:absolute;top:8px;right:8px;z-index:4;width:30px;height:30px;border:0;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:.75}
+.vfs:hover{opacity:1}
+#screen:fullscreen{background:#000;aspect-ratio:auto;padding:0}
+#screen:fullscreen .vcap{font-size:clamp(16px,1.5cqw,30px);bottom:max(90px,12%)}
+#screen:fullscreen .xhair{display:none}
+/* ===== Learning progress ===== */
+.card .cprog{display:block;width:min(170px,80%);height:4px;margin-top:9px;border-radius:3px;background:#ffffff2e;overflow:hidden}
+.card .cprog b{display:block;height:100%;background:#35c979;border-radius:3px}
+.card small .lp{color:#7fe0a8}
+.lprog{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+.lpbar{flex:1;min-width:120px;max-width:240px;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.lpbar b{display:block;height:100%;background:#35c979;border-radius:4px;transition:width .3s}
+.lprog strong{color:var(--text)}
+.lprog .chip{min-height:30px;padding:0 12px;font-size:13px}
+.info-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.info-actions .fav-toggle{margin:0}
+.learn-toggle,.qlearn{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.learn-toggle[aria-pressed="true"],.qlearn[aria-pressed="true"]{border-color:#35c979;color:#35c979;background:color-mix(in srgb,#35c979 12%,var(--panel))}
+.qlearn{margin-top:10px;padding:6px 12px;font-size:14px}
+.lnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lnote summary{cursor:pointer;font-weight:700;color:var(--muted);user-select:none}
+.lnote summary:hover{color:var(--text)}
+.lnote textarea{display:block;width:100%;margin-top:8px;min-height:76px;resize:vertical;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:15px/1.45 var(--body)}
+.lnote textarea:focus{outline:none;border-color:var(--accent)}
+.lnote .saved{margin-left:8px;font-size:12px;font-weight:600;color:#35c979;opacity:0;transition:opacity .2s}
+.lnote .saved.on{opacity:1}
+/* Öğrenilen lineup'lar radarda yarı saydam; üzerine gelince ya da seçilince tam görünür */
+#radar .pin.learned{opacity:.5;transition:opacity .12s}
+#radar .pin.learned:hover,#radar .pin.learned:focus-visible,#radar .pin.learned[aria-pressed="true"]{opacity:1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pin .lbadge{position:absolute;right:calc(-3px * var(--pk,1));top:calc(-3px * var(--pk,1));width:calc(15px * var(--pk,1));height:calc(15px * var(--pk,1));border-radius:50%;background:#2fb86a;border:1.5px solid #fff;color:#fff;font:900 calc(9.5px * var(--pk,1))/1 var(--body);display:grid;place-items:center;box-shadow:0 1px 3px #0009;pointer-events:none}
+.gopt .lok,.galso .lok{color:#35c979;font-weight:800;margin-left:6px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.prow button{padding:7px 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.prow small{display:block;width:100%;color:var(--muted);font-size:13px}
+/* ===== Quiz: throw-spot mode, streaks, daily ===== */
+.qspot{position:absolute;z-index:7;transform:translate(-50%,-50%);width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #fff;background:#1d2a33;color:#fff;font:800 17px/1 var(--body);box-shadow:0 2px 10px #000b;cursor:pointer;transition:transform .12s,background .12s}
+.qspot:hover:not(:disabled){background:var(--accent);color:#11180b;transform:translate(-50%,-50%) scale(1.12)}
+.qspot:disabled{cursor:default}
+.qspot.right{background:#2fb86a;color:#fff}
+.qspot.wrong{background:#eb5757;color:#fff}
+.qspot.fade{opacity:.45}
+.qspotcard{display:grid;place-content:center;justify-items:center;gap:8px;height:100%;padding:20px;text-align:center;color:var(--muted)}
+.qspotcard svg{width:70px;height:70px}
+.qspotcard b{color:var(--text);font:700 26px var(--head)}
+.qstreak{margin-left:8px;color:#f2994a;font-weight:800}
+.qdaily{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;max-width:820px;margin:4px 0 22px;padding:16px 20px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:var(--panel)}
+.qdaily b.t{font:700 24px var(--head)}
+.qdaily span{display:block;margin-top:3px;color:var(--muted);font-size:15px}
+.qdaily span b{color:var(--text)}
+#qsetup .qdaily .qstart{margin:0;min-height:44px;font-size:19px;padding:0 22px}
+.qendl{color:var(--muted);margin-top:6px}
+.qmeasure{position:absolute!important;visibility:hidden!important;pointer-events:none;left:0;top:0}
+@media(max-width:980px){#qplay .layout{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== No dragging of images (map logos, radar) ===== */
+img{-webkit-user-drag:none;user-drag:none}
+/* ===== Light theme: same grid paper as the dark theme, in dark lines ===== */
+:root[data-theme="light"] body,:root[data-theme="light"] .bar{
+background-image:
+linear-gradient(rgba(0,0,0,.022) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,0,0,.022) 1px, transparent 1px),
+radial-gradient(ellipse at 8% -10%, rgba(99,141,46,.06), transparent 34rem);
+background-size:36px 36px,36px 36px,auto;
+background-attachment:fixed;
+}
+/* ===== Light theme: white video box ===== */
+:root[data-theme="light"] .screen{background:#fff;color:var(--muted);border:1px solid var(--line)}
+/* ===== CT / T spawn badges on the radar ===== */
+.spawns{position:absolute;inset:0;pointer-events:none;z-index:1}
+.spawn{position:absolute;width:4.4%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.spawn svg,.spawn img{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+
+<div id="langGate" class="hide">
+  <h1>CS2 Utility Library</h1>
+  <p>Dil seç / Choose language</p>
+  <div><button data-lg="tr">Türkçe</button><button data-lg="en">English</button></div>
+</div>
+
+<dialog id="dlg">
+  <h2 data-i="settings"></h2>
+  <div class="row" id="langRow"><b data-i="language"></b>
+    <div class="chips"><button class="chip" data-lg="tr">Türkçe</button><button class="chip" data-lg="en">English</button></div></div>
+  <div class="row"><b data-i="theme"></b>
+    <div class="chips"><button class="chip" data-th="dark" data-i="dark"></button><button class="chip" data-th="light" data-i="light"></button></div></div>
+  <div class="row"><label><input type="checkbox" id="autoplay"><span data-i="autoplay"></span></label></div>
+  <div class="row"><label><input type="checkbox" id="loopToggle"><span>Replay videos automatically (loop)</span></label></div>
+  <div class="row"><label><input type="checkbox" id="xhairToggle"><span>Show a green crosshair dot on videos (not in fullscreen)</span></label></div>
+  <div class="row"><label><input type="checkbox" id="editorToggle"><span>Editor mode (add lineups by clicking the radar)</span></label></div>
+  <div class="row"><b>Progress</b>
+    <div class="prow"><small>Learned lineups, notes, favorites and quiz records are saved in this browser only. Make a backup now and then.</small>
+      <button type="button" id="progCopy">📋 Copy backup</button><button type="button" id="progLoad">⤓ Restore backup</button></div></div>
+  <div class="foot"><button id="reset" data-i="reset"></button><button id="close" data-i="close"></button></div>
+</dialog>
+
+<dialog id="favoritesDialog">
+  <h2 data-i="favorites">Favorites</h2>
+  <p class="vt" id="favSubtitle"></p>
+  <div class="fav-list" id="favList"></div>
+  <div class="fav-dialog-foot"><button class="back" id="closeFavorites" data-i="close">Close</button></div>
+</dialog>
+
+<dialog id="difficultyGuide">
+  <h2>Difficulty Guide</h2>
+  <p class="difficulty-guide-intro">How each lineup difficulty level is determined.</p>
+  <div class="difficulty-guide-list">
+    <div class="difficulty-guide-item" style="--level-color:#35c979">
+      <div class="difficulty-guide-head"><span class="difficulty-guide-stars">★☆☆☆☆</span><span class="difficulty-guide-name">Easy</span></div>
+      <p>Stationary lineups performed with a single button press. Easy to learn and master.</p>
+    </div>
+    <div class="difficulty-guide-item" style="--level-color:#e2b93b">
+      <div class="difficulty-guide-head"><span class="difficulty-guide-stars">★★☆☆☆</span><span class="difficulty-guide-name">Medium</span></div>
+      <p>Stationary lineups requiring two inputs, such as Jump + Left Click. Relatively easy to learn, with a little practice needed to master.</p>
+    </div>
+    <div class="difficulty-guide-item" style="--level-color:#f2994a">
+      <div class="difficulty-guide-head"><span class="difficulty-guide-stars">★★★☆☆</span><span class="difficulty-guide-name">Hard</span></div>
+      <p>Lineups performed while stationary or with slight movement. Require moderate practice to master.</p>
+    </div>
+    <div class="difficulty-guide-item" style="--level-color:#eb5757">
+      <div class="difficulty-guide-head"><span class="difficulty-guide-stars">★★★★☆</span><span class="difficulty-guide-name">Very Hard</span></div>
+      <p>Lineups requiring a walking or running jump, or precise positioning to hit a very specific spot. Moderately difficult to master.</p>
+    </div>
+    <div class="difficulty-guide-item" style="--level-color:#9b51e0">
+      <div class="difficulty-guide-head"><span class="difficulty-guide-stars">★★★★★</span><span class="difficulty-guide-name">Expert</span></div>
+      <p>Lineups requiring precise timing and a narrow angle while moving. Easy to mess up and very difficult to master.</p>
+    </div>
+  </div>
+  <button id="closeDifficultyGuide" type="button">Close</button>
+</dialog>
+
+<div class="wrap">
+  <header class="bar">
+    <h1><button id="homeBtn" type="button" aria-label="Ana sayfaya dön">CS2 Utility Library</button></h1>
+    <button class="favbtn" id="favoritesBtn" type="button"><span class="star" aria-hidden="true">★</span><span class="fav-label" data-i="favorites">Favorites</span><span class="fav-count" id="favCount">0</span></button>
+    <button class="quizbtn" id="quizBtn"><span data-i="quiz"></span><b class="beta">Beta</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v2.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="m8.5 12.5 1.7 1.7 3-3.2"/><path d="M8.5 17.5h7"/></svg></button>
+    <button class="icon" id="themeBtn" aria-label="Tema"></button>
+    <button class="icon" id="setBtn" aria-label="Ayarlar">⚙</button>
+  </header>
+
+  <section id="home">
+    <p class="tag" data-i="tagline"></p>
+    <div class="grid" id="maps"></div>
+  </section>
+
+  <section id="mapView" class="hide">
+    <div class="layout">
+      <div class="radar" id="radarFrame"><div class="radar-stage" id="radar"></div></div>
+      <div class="side">
+        <div class="top">
+          <button class="back" id="back" data-i="back"></button>
+          <h1 id="mapName"></h1>
+          <div class="sideseg" id="sideSeg" role="group" aria-label="Side"></div>
+        </div>
+        <div class="lprog" id="lprog"></div>
+        <input type="search" class="search" id="q" data-ph="search" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <div class="editor hide" id="editorPanel"></div>
+        <div class="player"><div class="screen" id="screen"></div><div class="vbar hide" id="vbar"></div><div class="info" id="info"></div></div>
+        <div class="list" id="list"></div>
+        <div class="combos" id="combos">
+          <div class="chead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg><span data-i="combo"></span></div>
+          <div class="crow" id="crow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quizView" class="hide">
+    <div class="top">
+      <button class="back" id="qback" data-i="home"></button>
+      <h1 data-i="quiz"></h1>
+    </div>
+    <div id="qsetup">
+      <div class="qdaily" id="qdaily"></div>
+      <p class="tag" data-i="quizPick"></p>
+      <div class="chips qrow" id="qmaps"></div>
+      <p class="qlabel" data-i="quizModeL"></p>
+      <div class="chips qrow" id="qmodes"></div>
+      <p class="qlabel" data-i="quizDiffL"></p>
+      <div class="chips qrow" id="qdiffs"></div>
+      <p class="qdesc" id="qdiffDesc"></p>
+      <p class="qlabel">Timer</p>
+      <div class="chips qrow" id="qtimers"></div>
+      <p class="qlabel">Questions</p>
+      <div class="chips qrow" id="qcounts"></div>
+      <p class="qbest" id="qbest"></p>
+      <button class="qstart" id="qstart" type="button" data-i="quizStart"></button>
+    </div>
+    <div id="qplay" class="hide">
+      <div class="qhead"><span class="qhl"><button class="back" id="qquit" type="button" data-i="home"></button><span id="qprog"></span></span><span id="qtime"></span><span id="qscore"></span><i class="qbar" id="qbar"></i></div>
+      <div class="layout">
+        <div class="radar" id="qradar"></div>
+        <div class="side">
+          <div class="player"><div class="screen" id="qscreen"></div><div class="info" id="qinfo"></div></div>
+          <button class="back" id="qnext"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>window.__dataErr="";addEventListener("error",e=>{if(e.filename&&/data\.js/i.test(e.filename))window.__dataErr=`${e.message} (line ${e.lineno})`});</script>
+<script src="data.js"></script>
+<script>
+if(typeof MAPS==="undefined"||typeof TYPES==="undefined"){
+  document.body.innerHTML=`<div style="max-width:640px;margin:12vh auto;padding:28px 30px;border:1px solid #eb5757;border-radius:12px;background:#151d23;color:#edf1eb;font:16px/1.55 system-ui,sans-serif">
+  <h2 style="margin:0 0 10px;color:#eb5757">data.js has an error</h2>
+  <p style="margin:0 0 10px">The site couldn't read <b>data.js</b>, so nothing can be shown.</p>
+  <p style="margin:0 0 10px;color:#f3c84b">${window.__dataErr||"data.js is missing or broken."}</p>
+  <p style="margin:0;color:#94a2a8">Common causes: a comma used as decimal point (write <b>7.5</b>, not <b>7,5</b>), a missing comma between lineups, or a missing <b>"</b> or <b>}</b>. Fix it, save, then press Ctrl+F5.</p></div>`;
+  throw new Error("data.js failed to load");
+}
+
+const I18N={
+ tr:{tagline:"Bir map seç, haritadaki ikonlara tıklayıp lineup videosunu izle.",lineups:"lineup",new:"Yeni",back:"Maplere dön",home:"Ana sayfa",all:"Hepsi",pick:"Haritadan bir ikon seç.",noVideo:"Video bulunamadı: ",empty:"Bu mapte henüz lineup yok.",noResult:"Sonuç bulunamadı.",search:"Ara: Xbox smoke, pop flash...",noRadar:"Radar görseli yok: ",settings:"Ayarlar",language:"Dil",theme:"Tema",dark:"Karanlık",light:"Aydınlık",autoplay:"Videolar otomatik oynasın",reset:"Ayarları sıfırla",close:"Kapat",toggleTheme:"Temayı değiştir",quiz:"Mini Quiz",quizSub:"Utility nereye gidiyor? Videoyu izle, radarda tahmin et.",quizPick:"Hangi mapten soru gelsin?",quizAll:"Karışık",quizNone:"Quiz için önce data.js'e lineup eklemelisin.",qAsk:"Bu {0} nereye gidiyor?",qHint:"Videoyu izle (tıklayınca baştan oynar), sonra radarda düştüğü yere tıkla.",qNoMedia:"Bu soru için video yok.",pts:"puan",hit:"Tam isabet!",near:"Yakın!",miss:"Iska.",qNext:"Sonraki soru",qFinish:"Bitir",qDone:"Skorun",qAgain:"Yeniden oyna",throw:"Atış",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",veryHard:"Very Hard",expert:"Expert",combo:"Combo",comboEmpty:"Bu mapte henüz combo yok. data.js'in sonuna COMBOS ekleyebilirsin.",favorites:"Favorites",addFavorite:"Add to favorites",removeFavorite:"Remove favorite",noFavorites:"You have no favorite lineups yet.",favoriteHint:"Save useful lineups here for quick access.",quizModeL:"Soru tipi",quizDiffL:"Zorluk",quizStart:"Başla",modePin:"Radarda işaretle",modeMc:"Şıklı",qdEasy:"Kolay",qdNormal:"Normal",qdHard:"Zor",qdEasyD:"Video biraz daha uzun oynar. Radarda geniş isabet alanı. 3 şık.",qdNormalD:"Standart video süresi ve isabet alanı. 4 şık.",qdHardD:"Radarda dar isabet alanı. 5 birbirine yakın şık.",qHintMc:"Videoyu izle, sonra doğru yeri seç.",correct:"Doğru!",wrong:"Yanlış.",watchFull:"Tam video",pickThrow:"Radarda bir atış noktası seç.",lineupsHere:"lineup buraya düşüyor",alsoFrom:"Buraya başka yerlerden de atılıyor"},
+ en:{tagline:"Pick a map, click the icons on the radar and watch the lineup video.",lineups:"lineups",new:"New",back:"Back to maps",home:"Home",all:"All",pick:"Pick an icon on the map.",noVideo:"Video not found: ",empty:"No lineups on this map yet.",noResult:"No results.",search:"Search: Xbox smoke, pop flash...",noRadar:"No radar image: ",settings:"Settings",language:"Language",theme:"Theme",dark:"Dark",light:"Light",autoplay:"Autoplay videos",reset:"Reset settings",close:"Close",toggleTheme:"Toggle theme",quiz:"Mini Quiz",quizSub:"Where does the utility land? Watch the video, guess on the radar.",quizPick:"Which map do you want questions from?",quizAll:"Mixed",quizNone:"Add some lineups to data.js first.",qAsk:"Where does this {0} land?",qHint:"Watch the video (click to replay), then click where it lands on the radar.",qNoMedia:"No video for this question.",pts:"pts",hit:"Bullseye!",near:"Close!",miss:"Missed.",qNext:"Next question",qFinish:"Finish",qDone:"Your score",qAgain:"Play again",throw:"Throw",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",veryHard:"Very Hard",expert:"Expert",combo:"Combo",comboEmpty:"No combos on this map yet. Add COMBOS at the end of data.js.",favorites:"Favorites",addFavorite:"Add to favorites",removeFavorite:"Remove favorite",noFavorites:"You have no favorite lineups yet.",favoriteHint:"Save useful lineups here for quick access.",quizModeL:"Question type",quizDiffL:"Difficulty",quizStart:"Start quiz",modePin:"Pin on radar",modeMc:"Multiple choice",qdEasy:"Easy",qdNormal:"Normal",qdHard:"Hard",qdEasyD:"Video plays a little longer. Big hit area on the radar. 3 choices. Molotovs and HEs come up more often.",qdNormalD:"Standard video length and hit area. 4 choices. Mostly smokes, sometimes a molotov or HE.",qdHardD:"Smokes only. Small hit area on the radar. 5 close-together choices.",qHintMc:"Watch the video, then pick where it lands.",correct:"Correct!",wrong:"Wrong.",watchFull:"Full video",pickThrow:"Pick a throw spot on the radar.",lineupsHere:"lineups land here",alsoFrom:"Also thrown from"}
+};
+const $=s=>document.querySelector(s);
+const KEY="nadeDefteri";
+let S={lang:null,theme:"dark",autoplay:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+/* Dili sabitle: şimdilik sadece İngilizce. Türkçeyi geri açmak için "en" yerine null yaz. */
+const FORCE_LANG="en";
+if(FORCE_LANG)S.lang=FORCE_LANG;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=k=>I18N[S.lang||"tr"][k];
+const L=v=>typeof v==="string"?v:(v[S.lang||"tr"]||v.tr||"");
+const state={map:null,type:"smoke",sel:null,q:"",ganchor:null,side:"all"};
+const FAVORITES_KEY="cs2ul_favorites_v1";
+let favorites=[];
+try{favorites=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]");if(!Array.isArray(favorites))favorites=[]}catch(e){favorites=[]}
+const saveFavorites=()=>{try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites))}catch(e){}};
+const lineupKey=(map,lineup)=>`${map.id}:${map.lineups.indexOf(lineup)}`;
+const isFavorite=(map,lineup)=>favorites.includes(lineupKey(map,lineup));
+const updateFavoriteCount=()=>{$("#favCount").textContent=favorites.length};
+/* ---------- Learning progress: "learned" mark + personal note per lineup (this browser only) ---------- */
+const LEARN_KEY="cs2ul_learn_v1";
+let LEARN={};try{LEARN=JSON.parse(localStorage.getItem(LEARN_KEY)||"{}")||{}}catch(e){LEARN={}}
+const saveLearn=()=>{try{localStorage.setItem(LEARN_KEY,JSON.stringify(LEARN))}catch(e){}};
+const learnKey=(m,l)=>`${m.id}|${l.video||L(l.title)+"@"+l.x+","+l.y}`;
+const isLearned=(m,l)=>!!(LEARN[learnKey(m,l)]||{}).ok;
+const noteOf=(m,l)=>(LEARN[learnKey(m,l)]||{}).note||"";
+function setLearn(m,l,patch){
+  const k=learnKey(m,l),e=Object.assign({},LEARN[k],patch);
+  if(e.ok){if(!e.d)e.d=new Date().toLocaleDateString("sv")}else{delete e.ok;delete e.d}
+  if(!e.note)delete e.note;
+  if(Object.keys(e).length)LEARN[k]=e;else delete LEARN[k];
+  saveLearn();
+}
+const learnStats=m=>{const n=m.lineups.length,k=m.lineups.filter(l=>isLearned(m,l)).length;return {n,k,p:n?Math.round(k/n*100):0}};
+const escH=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const Q={list:[],i:0,score:0,ans:false};
+const USE_GAME_ICONS=true; /* Utility görselleri: şeffaf PNG ikon seti */
+const GLYPH={
+  smoke:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 18.5a4.2 4.2 0 0 1-.7-8.3A5.6 5.6 0 0 1 17.6 9.4a4.6 4.6 0 0 1-.6 9.1z"/></svg>',
+  molly:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.7 3.2 4.7 5.2 4.7 10.1a4.7 4.7 0 0 1-9.4 0c0-2 .9-3.4 1.8-4.4.3 1.4 1 2.2 1.9 2.5C10.8 8.2 11 5.2 12 2.5z"/></svg>',
+  flash:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 5.5 13.2h5.2L9.8 22l8.7-11.6h-5.4z"/></svg>',
+  he:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.0,1.5 L14.0,7.2 L19.4,4.6 L16.8,10.0 L22.5,12.0 L16.8,14.0 L19.4,19.4 L14.0,16.8 L12.0,22.5 L10.0,16.8 L4.6,19.4 L7.2,14.0 L1.5,12.0 L7.2,10.0 L4.6,4.6 L10.0,7.2Z"/></svg>'
+};
+/* Yıldız renkleri: T = altın sarısı, CT = oyundaki CT mavisi (#5D79AE tabanlı) */
+const STAR={
+  T:{glow:"#fff0a8",fill:"#f5b91b",edge:"#6f4308",shine:"#fff9d8",hi:"#fff2a6"},
+  CT:{glow:"#d6e3ff",fill:"#5d79ae",edge:"#1c2b4d",shine:"#e3ecff",hi:"#c9d8ff"}
+};
+const sideOf=l=>(l&&String(l.side||"T").toUpperCase()==="CT")?"CT":"T";
+/* Flash: 8 köşeli patlama ikonu (açık krem içi, T = altın / CT = mavi kenar) */
+const FLASHC={T:{edge:"#e8a811",dark:"#6f4308"},CT:{edge:"#5d79ae",dark:"#1c2b4d"}};
+const flashIcon=side=>{const c=FLASHC[side==="CT"?"CT":"T"];return `<svg class="utility-star flash-burst" viewBox="0 0 48 48" role="img" aria-label="Flash" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24.0 3.0 L28.4 13.4 L38.8 9.2 L34.6 19.6 L45.0 24.0 L34.6 28.4 L38.8 38.8 L28.4 34.6 L24.0 45.0 L19.6 34.6 L9.2 38.8 L13.4 28.4 L3.0 24.0 L13.4 19.6 L9.2 9.2 L19.6 13.4Z" fill="#fbf4cf" stroke="${c.dark}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24.0 3.0 L28.4 13.4 L38.8 9.2 L34.6 19.6 L45.0 24.0 L34.6 28.4 L38.8 38.8 L28.4 34.6 L24.0 45.0 L19.6 34.6 L9.2 38.8 L13.4 28.4 L3.0 24.0 L13.4 19.6 L9.2 9.2 L19.6 13.4Z" fill="#fbf4cf" stroke="${c.edge}" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M24.0 7.5 L27.4 15.7 L35.7 12.3 L32.3 20.6 L40.5 24.0 L32.3 27.4 L35.7 35.7 L27.4 32.3 L24.0 40.5 L20.6 32.3 L12.3 35.7 L15.7 27.4 L7.5 24.0 L15.7 20.6 L12.3 12.3 L20.6 15.7Z" fill="none" stroke="#fffef4" stroke-width="1" stroke-linejoin="round" opacity=".85"/>
+  <circle cx="24" cy="24" r="7" fill="#fffdf0" opacity=".9"/>
+</svg>`};
+/* Molotov: T/CT renginde yıldız, kırmızı dış kenar, ortada küçük kırmızı alev.
+   noGlyph: yıldızın ortasında sayı yazacaksa alev çizilmez. */
+const mollyIcon=(side,noGlyph)=>{const c=STAR[side==="CT"?"CT":"T"];return `<svg class="utility-star molly-star" viewBox="0 0 48 48" role="img" aria-label="Molotov" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24 3.8 29.9 16l13.4 1.9-9.7 9.5 2.3 13.4L24 34.5l-11.9 6.3 2.3-13.4-9.7-9.5L18.1 16Z" fill="${c.fill}" stroke="#4a0904" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24 3.8 29.9 16l13.4 1.9-9.7 9.5 2.3 13.4L24 34.5l-11.9 6.3 2.3-13.4-9.7-9.5L18.1 16Z" fill="${c.fill}" stroke="#e5321f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M24 7.2 28.4 17l10.6 1.5-7.7 7.5 1.8 10.6L24 31.7l-9.1 4.9 1.8-10.6L9 18.5 19.6 17Z" fill="none" stroke="${c.shine}" stroke-width="1" stroke-linejoin="round" opacity=".55"/>
+  ${noGlyph?"":`<g transform="translate(24 23) scale(.7) translate(-24 -22.2)"><path d="M24 12.2C25.6 16.2 29.6 18.4 30 23.8C30.4 28.8 27.6 32 24 32C20.4 32 17.6 29.2 18 25.2C18.3 22.2 20.4 20.8 21.3 18.6C22 20.6 22.8 21.6 23.6 21.9C23 18.6 22.9 15.4 24 12.2Z" fill="#e5321f" stroke="#4a0904" stroke-width="2.29" stroke-linejoin="round"/><path d="M24.2 22.6C25.3 24.6 27 25.8 26.8 28C26.6 29.8 25.4 30.6 24 30.6C22.5 30.6 21.3 29.5 21.5 27.9C21.7 26.3 23.3 25.3 24.2 22.6Z" fill="#ffb03a"/></g>`}
+</svg>`};
+/* HE: 12 köşeli turuncu patlama, T = altın / CT = mavi kenar */
+const heIcon=side=>{const c=FLASHC[side==="CT"?"CT":"T"];return `<svg class="utility-star he-boom" viewBox="0 0 48 48" role="img" aria-label="HE" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24.0 2.5 L27.4 11.4 L33.2 8.0 L33.2 14.8 L42.6 13.3 L36.6 20.6 L43.8 24.0 L36.6 27.4 L42.1 34.4 L33.2 33.2 L33.0 39.6 L27.4 36.6 L24.0 45.5 L20.6 36.6 L14.3 40.8 L14.8 33.2 L6.3 34.2 L11.4 27.4 L5.5 24.0 L11.4 20.6 L5.4 13.2 L14.8 14.8 L14.3 7.2 L20.6 11.4Z" fill="#ff6a1f" stroke="${c.dark}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24.0 2.5 L27.4 11.4 L33.2 8.0 L33.2 14.8 L42.6 13.3 L36.6 20.6 L43.8 24.0 L36.6 27.4 L42.1 34.4 L33.2 33.2 L33.0 39.6 L27.4 36.6 L24.0 45.5 L20.6 36.6 L14.3 40.8 L14.8 33.2 L6.3 34.2 L11.4 27.4 L5.5 24.0 L11.4 20.6 L5.4 13.2 L14.8 14.8 L14.3 7.2 L20.6 11.4Z" fill="#ff6a1f" stroke="${c.edge}" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M24.0 10.5 L26.2 15.8 L29.8 13.9 L30.0 18.0 L35.7 17.2 L32.2 21.8 L36.4 24.0 L32.2 26.2 L35.3 30.5 L30.0 30.0 L29.7 33.8 L26.2 32.2 L24.0 37.5 L21.8 32.2 L17.9 34.5 L18.0 30.0 L12.9 30.4 L15.8 26.2 L12.4 24.0 L15.8 21.8 L12.3 17.2 L18.0 18.0 L17.9 13.5 L21.8 15.8Z" fill="#ffb53a"/>
+  <circle cx="24" cy="24" r="5.4" fill="#fff0b0"/>
+</svg>`};
+const icon=(k,side="T",noGlyph=false)=>{if(k==="flash")return flashIcon(side);if(k==="he")return heIcon(side);if(k==="molly")return mollyIcon(side,noGlyph);const c=STAR[side==="CT"?"CT":"T"];return `<svg class="utility-star" viewBox="0 0 48 48" role="img" aria-label="Utility" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24 3.8 29.9 16l13.4 1.9-9.7 9.5 2.3 13.4L24 34.5l-11.9 6.3 2.3-13.4-9.7-9.5L18.1 16Z"
+    fill="${c.glow}" stroke="${c.glow}" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M24 3.8 29.9 16l13.4 1.9-9.7 9.5 2.3 13.4L24 34.5l-11.9 6.3 2.3-13.4-9.7-9.5L18.1 16Z"
+    fill="${c.fill}" stroke="${c.edge}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M24 7.2 28.4 17l10.6 1.5-7.7 7.5 1.8 10.6L24 31.7l-9.1 4.9 1.8-10.6L9 18.5 19.6 17Z"
+    fill="none" stroke="${c.shine}" stroke-width="1.15" stroke-linejoin="round" opacity=".9"/>
+  <path d="M24 7.2 28.4 17l-4.4 17.5-9.1 4.9 1.8-10.6L9 18.5 19.6 17Z"
+    fill="${c.hi}" opacity=".16"/>
+</svg>`};
+/* Videonun ortasına (oyundaki crosshair'in tam üstüne) daha görünür bir crosshair koyar */
+const XHAIR_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2.6" fill="#4dff7a" stroke="#000" stroke-opacity=".9" stroke-width="1.3"/></svg>';
+const boxFullscreen=box=>{if(document.fullscreenElement)document.exitFullscreen();else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{})};
+/* if a captioned video still goes fullscreen on its own, move fullscreen to its box so the caption stays visible */
+document.addEventListener("fullscreenchange",()=>{const fe=document.fullscreenElement;
+  if(fe&&fe.tagName==="VIDEO"&&fe.parentElement&&fe.parentElement.querySelector(".vcap")){const box=fe.parentElement;document.exitFullscreen().then(()=>box.requestFullscreen()).catch(()=>{})}});
+const addXhair=box=>{if(!box.querySelector(".xhair")){const d=document.createElement("div");d.className="xhair";d.innerHTML=XHAIR_SVG;box.appendChild(d)}};
+const loadImg=(src,ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail&&fail();i.src=src};
+const setposMarkup=l=>{
+  if(!l.setpos)return "";
+  const v=String(l.setpos).replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  return `<div class="setpos"><small>Practice</small><code title="${v}">${v}</code><button type="button" class="setpos-copy" data-cmd="${v}" title="Paste into the console on your own server (sv_cheats 1)">Copy setpos</button></div>`;
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".setpos-copy");if(!b)return;
+  const cmd=b.dataset.cmd,done=()=>{b.textContent="Copied!";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy setpos";b.classList.remove("ok")},1400)};
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=cmd;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(err){}ta.remove()};
+  try{navigator.clipboard.writeText(cmd).then(done,fallback)}catch(err){fallback()}
+});
+const thr=l=>l.throw?`<div class="throw"><small>${t("throw")}</small>${L(l.throw).split("+").map(x=>`<kbd>${x.trim()}</kbd>`).join("<i>+</i>")}</div>`:"";
+const sub=l=>l.points?"Combo · "+l.points.map(p=>p.label?L(p.label):L(TYPES[p.type].name)).join(" + "):sideOf(l)+" · "+L(TYPES[l.type].name)+(l.variant?" · "+L(l.variant):"");
+const DIFFICULTY={
+  1:{name:"easy",color:"#35c979"},
+  2:{name:"medium",color:"#e2b93b"},
+  3:{name:"hard",color:"#f2994a"},
+  4:{name:"veryHard",color:"#eb5757"},
+  5:{name:"expert",color:"#9b51e0"}
+};
+const difficultyMarkup=l=>{
+  const level=Math.max(1,Math.min(5,Math.round(Number(l.difficulty)||1)));
+  const d=DIFFICULTY[level];
+  return `<div class="difficulty" data-level="${level}" style="--difficulty-color:${d.color}" aria-label="${t("difficulty")}: ${level}/5"><span class="difficulty-label">${t("difficulty")}</span><span class="difficulty-stars" aria-hidden="true">${"★".repeat(level)}${"☆".repeat(5-level)}</span><span class="difficulty-name">${t(d.name)}</span><button class="difficulty-help" type="button" aria-label="Difficulty guide" title="Difficulty guide">i</button></div>`;
+};
+/* Aynı türde ve iniş noktası birbirine çok yakın (GROUP_DIST yüzde) lineup'lar radarda tek ikonda toplanır. */
+const GROUP_DIST=2.5;
+function groupLineups(list){
+  const out=[];
+  list.forEach(l=>{
+    const g=out.find(g=>g.type===l.type&&g.side===sideOf(l)&&Math.hypot(g.x-l.x,g.y-l.y)<=GROUP_DIST);
+    if(g){g.members.push(l);g.x=g.members.reduce((a,o)=>a+Number(o.x),0)/g.members.length;g.y=g.members.reduce((a,o)=>a+Number(o.y),0)/g.members.length}
+    else out.push({type:l.type,side:sideOf(l),x:Number(l.x),y:Number(l.y),members:[l]});
+  });
+  return out;
+}
+const firstType=m=>{const ks=Object.keys(TYPES);return ks.find(k=>m.lineups.some(l=>l.type===k))||ks[0]};
+const combosOf=m=>(typeof COMBOS!=="undefined"?COMBOS:[]).filter(c=>c.map===m.id&&c.points&&c.points.length);
+const show=id=>{if(id!=="quizView"&&typeof quizStopTimer==="function")quizStopTimer();["home","mapView","quizView"].forEach(x=>$("#"+x).classList.toggle("hide",x!==id));document.body.classList.toggle("map-open",id==="mapView");window.scrollTo(0,0)};
+
+function placeholder(id){
+  let s=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);
+  const r=()=>(s=(s*9301+49297)%233280)/233280;
+  let o='<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
+  for(let i=0;i<46;i++){const w=6+r()*18,h=6+r()*18;o+=`<rect x="${(r()*(100-w)).toFixed(1)}" y="${(r()*(100-h)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="#d9c7a0" opacity="${(.08+r()*.14).toFixed(2)}"/>`}
+  return o+"</svg>";
+}
+
+function renderHome(){
+  const g=$("#maps");g.innerHTML="";
+  MAPS.forEach(m=>{
+    const b=document.createElement("button");b.className="card";b.style.setProperty("--mc",m.color||"#4a5a66");
+    const ls=learnStats(m);
+    b.innerHTML=`<span class="bg"></span><span class="shade"></span><span class="logo"><span class="mono">${m.name[0]}</span></span><span class="txt"><h2>${m.name}</h2><small>${m.lineups.length} ${t("lineups")}${ls.k?`<span class="lp">· ${ls.k} learned</span>`:""}</small>${ls.n?`<i class="cprog" title="${ls.k}/${ls.n} learned"><b style="width:${ls.p}%"></b></i>`:""}</span>${m.new?`<em class="badge">${t("new")}</em>`:""}`;
+    loadImg(m.bg,()=>{b.querySelector(".bg").style.backgroundImage=`url("${m.bg}")`});
+    loadImg(m.logo,()=>{b.querySelector(".logo").innerHTML=`<img src="${m.logo}" alt="">`});
+    b.onclick=()=>openMap(m.id);g.appendChild(b);
+  });
+}
+
+function drawRadar(m=state.map,r=$("#radar")){
+  r.innerHTML=`<div>${placeholder(m.id)}</div>`;
+  const box=r.firstChild;
+  loadImg(m.radar,i=>{if(r.firstChild!==box)return;i.alt=m.name;i.draggable=false;i.style.cssText="width:100%;height:100%;object-fit:contain;display:block";box.innerHTML="";box.appendChild(i)},
+    ()=>{if(r.firstChild!==box)return;const n=document.createElement("div");n.className="note";n.textContent=t("noRadar")+m.radar;r.appendChild(n)});
+}
+
+function openMap(id){
+  state.map=MAPS.find(m=>m.id===id);state.type=firstType(state.map);state.sel=null;state.ganchor=null;state.side="all";state.q="";state.toLearn=false;$("#q").value="";
+  show("mapView");$("#mapName").textContent=state.map.name;drawRadar();renderMap();
+}
+
+function renderCombos(){
+  const q=state.q.trim().toLowerCase(),all=combosOf(state.map);
+  const cs=all.filter(c=>(state.side==="all"||sideOf(c)===state.side)&&(!q||titleScore(L(c.title),q)>0));
+  const row=$("#crow");row.innerHTML="";
+  $("#combos").classList.toggle("hide",!!q&&!cs.length);
+  if(!all.length){row.innerHTML=`<div class="empty">${t("comboEmpty")}</div>`;return}
+  cs.forEach(c=>{
+    const b=document.createElement("button");b.className="ccard";b.setAttribute("aria-pressed",c===state.sel);
+    b.innerHTML=`<span class="cdots">${c.points.map(p=>`<span class="cdot" style="--pc:${TYPES[p.type].color}">${icon(p.type,sideOf(p.side?p:c))}</span>`).join("")}</span><b>${L(c.title)}</b><span>${L(c.desc||"")}</span>`;
+    b.onclick=()=>{state.sel=c;state.ganchor=null;renderMap();$("#screen").scrollIntoView({behavior:"smooth",block:"center"})};row.appendChild(b);
+  });
+}
+
+function renderMap(){
+  fitRadar();
+  const seg=$("#sideSeg");seg.innerHTML="";
+  [["all","All"],["T","T"],["CT","CT"]].forEach(([v,label])=>{
+    const b=document.createElement("button");b.type="button";b.dataset.side=v;b.textContent=label;
+    b.setAttribute("aria-pressed",state.side===v);
+    b.onclick=()=>{state.side=v;state.sel=null;state.ganchor=null;renderMap()};seg.appendChild(b);
+  });
+  renderCombos();
+  const lst=learnStats(state.map),lp=$("#lprog");
+  if(lst.n){
+    lp.innerHTML=`<div class="lpbar" title="${lst.p}%"><b style="width:${lst.p}%"></b></div><span><strong>${lst.k}/${lst.n}</strong> learned</span><button type="button" class="chip" id="toLearnBtn" aria-pressed="${!!state.toLearn}">To learn only</button>`;
+    $("#toLearnBtn").onclick=()=>{state.toLearn=!state.toLearn;state.sel=null;state.ganchor=null;renderMap()};
+  }else lp.innerHTML="";
+  const learnOk=l=>!state.toLearn||!isLearned(state.map,l);
+  const chips=$("#chips");chips.innerHTML="";
+  Object.entries(TYPES).map(([k,v])=>[k,L(v.name)]).forEach(([k,label])=>{
+    const c=document.createElement("button");c.className="chip";c.setAttribute("aria-pressed",!state.q.trim()&&state.type===k);
+    const n=state.map.lineups.filter(l=>l.type===k&&(state.side==="all"||sideOf(l)===state.side)&&learnOk(l)).length;
+    c.innerHTML=`${label}<small>${n}</small>`;
+    c.onclick=()=>{state.type=k;state.sel=null;state.ganchor=null;if(state.q){state.q="";$("#q").value=""}renderMap()};chips.appendChild(c);
+  });
+  const q=state.q.trim().toLowerCase();
+  let best=0;
+  if(q){state.map.lineups.forEach(l=>{if(state.side==="all"||sideOf(l)===state.side)best=Math.max(best,titleScore(L(l.title),q))})}
+  const hit=l=>!q||(best>0&&titleScore(L(l.title),q)===best);
+  const sideOk=l=>state.side==="all"||sideOf(l)===state.side;
+  const items=state.map.lineups.filter(l=>sideOk(l)&&learnOk(l)&&(q||l.type===state.type)&&hit(l));
+  if(state.sel&&!state.sel.points&&!items.includes(state.sel))state.sel=null;
+  if(q&&items.length===1&&!state.sel)state.sel=items[0];
+  state.visible=items;
+
+  const radar=$("#radar");
+  radar.querySelectorAll(".pin,.tpin,.links").forEach(p=>p.remove());
+  const ns="http://www.w3.org/2000/svg";
+  const hasThrow=l=>Number.isFinite(Number(l.throwX))&&Number.isFinite(Number(l.throwY));
+  const combo=state.sel&&state.sel.points?state.sel:null;
+  const groups=groupLineups(items);
+  if(state.ganchor&&!items.includes(state.ganchor))state.ganchor=null;
+  const grp=combo?null:groups.find(g=>g.members.includes(state.sel)||g.members.includes(state.ganchor))||null;
+
+  if(combo){
+    const sv=document.createElementNS(ns,"svg");
+    sv.setAttribute("class","links");sv.setAttribute("viewBox","0 0 100 100");sv.setAttribute("preserveAspectRatio","none");
+    const ct=sideOf(combo)==="CT"?" ct":"";
+    if(hasThrow(combo)){
+      combo.points.forEach(p=>{const ln=document.createElementNS(ns,"line");ln.setAttribute("class","route-line"+ct);
+        ln.setAttribute("x1",combo.throwX);ln.setAttribute("y1",combo.throwY);ln.setAttribute("x2",p.x);ln.setAttribute("y2",p.y);sv.appendChild(ln)});
+      const c=document.createElementNS(ns,"circle");c.setAttribute("class","throw-marker"+ct);
+      c.setAttribute("cx",combo.throwX);c.setAttribute("cy",combo.throwY);c.setAttribute("r","1.25");sv.appendChild(c);
+    }else if(combo.points.length>1){
+      const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",combo.points.map(p=>p.x+","+p.y).join(" "));sv.appendChild(pl);
+    }
+    radar.appendChild(sv);
+  }else if(grp){
+    // Seçili iniş noktası: her atış noktasından iniş noktasına çizgi.
+    const sv=document.createElementNS(ns,"svg");
+    sv.setAttribute("class","links");sv.setAttribute("viewBox","0 0 100 100");sv.setAttribute("preserveAspectRatio","none");
+    grp.members.filter(hasThrow).forEach(l=>{
+      const ln=document.createElementNS(ns,"line");
+      ln.setAttribute("class","route-line"+(sideOf(l)==="CT"?" ct":"")+(state.sel&&state.sel!==l?" dim":""));
+      ln.setAttribute("x1",l.throwX);ln.setAttribute("y1",l.throwY);ln.setAttribute("x2",grp.x);ln.setAttribute("y2",grp.y);
+      sv.appendChild(ln);
+    });
+    radar.appendChild(sv);
+    // Atış noktaları (tıklanabilir).
+    grp.members.filter(hasThrow).forEach(l=>{
+      const b=document.createElement("button");b.type="button";
+      b.className="tpin"+(sideOf(l)==="CT"?" ct":"");b.style.cssText=`left:${l.throwX}%;top:${l.throwY}%`;
+      b.setAttribute("aria-pressed",l===state.sel);b._src=l;
+      const label=L(l.variant||"")||L(l.title);
+      b.setAttribute("aria-label",`${L(l.title)}${l.variant?" · "+L(l.variant):""}`);
+      b.onclick=e=>{if(S.editor&&e.shiftKey)return;e.stopPropagation();state.sel=l;state.ganchor=null;if(S.editor&&ED.editing&&ED.editing!==l){startEdit(l)}renderMap()};
+      radar.appendChild(b);
+    });
+  }
+
+  const pinList=combo
+    ?combo.points.map(p=>({x:p.x,y:p.y,type:p.type,side:sideOf(p.side?p:combo),title:p.label||combo.title,src:combo,n:1}))
+    :(grp?[grp]:groups).map(g=>({x:g.x,y:g.y,type:g.type,side:g.side,title:g.members.length>1?`${g.members.length} ${t("lineupsHere")}`:g.members[0].title,src:g,n:g.members.length,ok:g.members.every(l=>isLearned(state.map,l))}));
+  pinList.forEach(o=>{
+    const p=document.createElement("button");p.className="pin"+(o.side==="CT"?" ct":"")+(o.type==="flash"?" flash":"")+(o.type==="he"?" he":"")+(o.type==="molly"?" molly":"")+(o.ok?" learned":"");
+    p.style.cssText=`left:${o.x}%;top:${o.y}%;--pc:${TYPES[o.type].color}`;
+    p.innerHTML=icon(o.type,o.side)+(o.n>1?`<b class="pcount">${o.n}</b>`:"")+(o.ok?`<span class="sr-only">learned</span>`:"");
+    p.setAttribute("aria-label",L(o.title));
+    const pressed=combo?o.src===combo:o.src===grp;
+    p.setAttribute("aria-pressed",pressed);p._src=o.src;
+    p.onclick=e=>{
+      if(S.editor&&e.shiftKey)return;
+      if(combo||o.src.points){state.sel=o.src;renderMap();return}
+      const g=o.src;
+      if(g.members.length===1){state.sel=g.members[0];state.ganchor=null}
+      else{state.sel=null;state.ganchor=g.members[0]}
+      renderMap();
+    };
+    radar.appendChild(p);
+  });
+  const list=$("#list");list.classList.toggle("hide",!q);list.innerHTML=items.length?"":`<div class="empty">${t(q?"noResult":"empty")}</div>`;
+  items.forEach(l=>{
+    const b=document.createElement("button");b.className="item";b.setAttribute("aria-pressed",l===state.sel);
+    b.innerHTML=`<span class="ic" style="--pc:${TYPES[l.type].color}">${icon(l.type,sideOf(l))}</span><span><b>${L(l.title)}</b><span>${sub(l)}</span></span>`;
+    b.onclick=()=>{state.sel=l;renderMap()};list.appendChild(b);
+  });
+
+  const screen=$("#screen"),info=$("#info");
+  if(!state.sel&&grp&&grp.members.length>1){
+    screen.dataset.src="";screen.textContent=t("pickThrow");drawVbar(false);
+    info.innerHTML=`<h3>${L(grp.members[0].title)}</h3><p class="vt">${grp.members.length} ${t("lineupsHere")}</p><div class="gopts"></div>`;
+    const box=info.querySelector(".gopts");
+    grp.members.forEach(l=>{const b=document.createElement("button");b.type="button";b.className="gopt";
+      b.innerHTML=`<b>${L(l.title)}${isLearned(state.map,l)?`<span class="lok">✓</span>`:""}</b><span>${sub(l)}${l.throw?" · "+L(l.throw):""}</span>`;
+      b.onclick=()=>{state.sel=l;state.ganchor=null;if(S.editor&&ED.editing)startEdit(l);renderMap()};box.appendChild(b)});
+    return;
+  }
+  if(!state.sel){screen.dataset.src="";screen.textContent=t("pick");info.innerHTML="";drawVbar(false);return}
+  drawVbar(true);
+  const l=state.sel;
+  if(screen.dataset.src!==l.video){
+    screen.dataset.src=l.video;screen.innerHTML="";
+    const v=document.createElement("video");
+    v.controls=true;v.autoplay=S.autoplay;v.muted=true;v.loop=!!S.loop;v.playsInline=true;v.src=l.video;v.playbackRate=S.rate||1;v.defaultPlaybackRate=S.rate||1;
+    v.onerror=()=>{screen.textContent=t("noVideo")+l.video};screen.appendChild(v);addXhair(screen);
+    if(l.caption){const c=document.createElement("div");c.className="vcap";c.textContent=L(l.caption);screen.appendChild(c);
+      v.setAttribute("controlsList","nofullscreen");v.ondblclick=e=>{e.preventDefault();boxFullscreen(screen)};
+      const fb=document.createElement("button");fb.type="button";fb.className="vfs";fb.title="Fullscreen (F)";fb.textContent="⛶";fb.onclick=()=>boxFullscreen(screen);screen.appendChild(fb)}
+  }
+  const favorite=isFavorite(state.map,l);
+  const learned=!l.points&&isLearned(state.map,l),note=l.points?"":noteOf(state.map,l);
+  info.innerHTML=`<h3>${L(l.title)}</h3><p class="vt">${sub(l)}</p>${(!l.points||l.difficulty)?difficultyMarkup(l):""}<p class="lineup-origin">${L(l.desc||"")}</p>${thr(l)}${setposMarkup(l)}${l.points?"":`<div class="info-actions"><button class="fav-toggle" id="toggleFavorite" type="button" aria-pressed="${favorite}"><span class="star" aria-hidden="true">${favorite?"★":"☆"}</span><span>${favorite?t("removeFavorite"):t("addFavorite")}</span></button><button class="learn-toggle" id="toggleLearned" type="button" aria-pressed="${learned}">${learned?"✓ Learned":"Mark as learned"}</button></div>`}${l.points?"":`<details class="lnote"${note?" open":""}><summary>📝 My note<span class="saved">Saved</span></summary><textarea id="lnoteTa" placeholder="Your own tips for this lineup, e.g. which pixel you aim at, what to watch out for...">${escH(note)}</textarea></details>`}`;
+  if(grp&&grp.members.length>1&&!l.points){
+    const also=document.createElement("div");also.className="galso";
+    also.innerHTML=`<small>${t("alsoFrom")}</small>`;
+    grp.members.filter(o=>o!==l).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="chip";
+      b.innerHTML=escH(L(o.variant||"")||L(o.title))+(isLearned(state.map,o)?`<span class="lok">✓</span>`:"");b.title=L(o.title);
+      b.onclick=()=>{state.sel=o;if(S.editor&&ED.editing)startEdit(o);renderMap()};also.appendChild(b)});
+    info.appendChild(also);
+  }
+  if(S.editor&&!l.points){
+    const eb=document.createElement("button");eb.type="button";eb.className="ed-editbtn";eb.textContent="✎ Edit this lineup";
+    eb.onclick=()=>{startEdit(l);$("#editorPanel").scrollIntoView({behavior:"smooth",block:"start"})};info.appendChild(eb);
+  }
+  if(!l.points){
+    const m=state.map;
+    $("#toggleLearned").onclick=()=>{setLearn(m,l,{ok:!isLearned(m,l)});renderHome();renderMap()};
+    const ta=$("#lnoteTa"),sv=info.querySelector(".lnote .saved");
+    ta.oninput=()=>{clearTimeout(ta._t);ta._t=setTimeout(()=>{setLearn(m,l,{note:ta.value.trim()});sv.classList.add("on");clearTimeout(sv._t);sv._t=setTimeout(()=>sv.classList.remove("on"),1200)},400)};
+    ta.onblur=()=>{clearTimeout(ta._t);setLearn(m,l,{note:ta.value.trim()})};
+  }
+  if(!l.points)$("#toggleFavorite").onclick=()=>{const key=lineupKey(state.map,l);if(favorites.includes(key))favorites=favorites.filter(x=>x!==key);else favorites.push(key);saveFavorites();updateFavoriteCount();renderMap()};
+}
+
+/* ---------- QUIZ ----------
+   Mod: "pin" (radarda tıkla) | "mc" (şıklı)
+   Zorluk: easy | normal | hard
+   qvideo: (isteğe bağlı) atış kamerası kapalı quiz videosu. Varsa soru sırasında o oynar,
+           cevaptan sonra normal video açılır. */
+/* Quiz'de atış kamerasının üstüne konan bulanık kutu: [sol%, üst%, genişlik%, yükseklik%] (videoya göre).
+   Bir lineup'ta kapatmak için qmask:false, farklı yer için qmask:[x,y,w,h] yaz. */
+const QUIZ_MASK=[0,57,37,43];
+const QDIFF={
+  easy:  {extra:1.5, r3:9, r1:16, opts:3},
+  normal:{extra:0,   r3:6, r1:12, opts:4},
+  hard:  {extra:0,   r3:4, r1:8,  opts:5}
+};
+const QS=Object.assign({map:"all",mode:"pin",diff:"normal",timer:"off",count:5},S.quiz||{});
+const BEST_KEY="cs2ul_quiz_best_v1";
+let QBEST={};try{QBEST=JSON.parse(localStorage.getItem(BEST_KEY)||"{}")||{}}catch(e){QBEST={}}
+const bestKey=()=>[QS.map,QS.mode,QS.diff,QS.timer,QS.count].join("|");
+const STREAK_KEY="cs2ul_quiz_streak_v1",DAILY_KEY="cs2ul_daily_v1";
+let SBEST=0;try{SBEST=Number(localStorage.getItem(STREAK_KEY))||0}catch(e){}
+let DAILY={};try{DAILY=JSON.parse(localStorage.getItem(DAILY_KEY)||"{}")||{}}catch(e){DAILY={}}
+const today=()=>new Date().toLocaleDateString("sv");
+function dayStreak(){const d=new Date();if(!DAILY[today()])d.setDate(d.getDate()-1);let n=0;while(DAILY[d.toLocaleDateString("sv")]){n++;d.setDate(d.getDate()-1)}return n}
+function seededRnd(str){let h=1779033703^str.length;for(const c of str){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const learnPool=ok=>{const out=[];MAPS.forEach(m=>m.lineups.forEach(l=>{if(isLearned(m,l)===ok)out.push({m,l})}));return out};
+const hasThrowL=l=>Number.isFinite(Number(l.throwX))&&Number.isFinite(Number(l.throwY))&&l.throwX!==""&&l.throwY!=="";
+/* Throw-spot mode: the right throw spot + spots of other lineups on the same map as wrong answers.
+   Spots of other lineups that land on the same place are never used (they would also be right). */
+function quizSpots(m,l,diff){
+  if(!hasThrowL(l))return [];
+  const right={x:+l.throwX,y:+l.throwY,ok:true};
+  const banned=m.lineups.filter(o=>o!==l&&o.type===l.type&&hasThrowL(o)&&Math.hypot(o.x-l.x,o.y-l.y)<=GROUP_DIST).map(o=>({x:+o.throwX,y:+o.throwY}));
+  const far=(p,list,d)=>list.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=d);
+  let pool=shuffle(m.lineups.filter(o=>o!==l&&hasThrowL(o)).map(o=>({x:+o.throwX,y:+o.throwY,side:sideOf(o)})));
+  const dist=p=>Math.hypot(p.x-right.x,p.y-right.y);
+  if(diff==="hard")pool.sort((a,b)=>dist(a)-dist(b));
+  else if(diff==="normal")pool.sort((a,b)=>(a.side!==sideOf(l))-(b.side!==sideOf(l)));
+  const minD=diff==="easy"?9:diff==="normal"?5:3.5,out=[];
+  for(const p of pool){if(out.length>=QDIFF[diff].opts-1)break;if(far(p,[right,...out],minD)&&far(p,banned,3))out.push(p)}
+  return out.length>=2?shuffle([right,...out]):[];
+}
+const spotOK=(m,l,diff)=>quizSpots(m,l,diff).length>=3;
+/* Flash'lar quiz'e hiç gelmez (etki alanı çok geniş). Zorluğa göre tür ağırlıkları:
+   easy: molotov/HE sık, normal: çoğunlukla smoke, hard: sadece smoke. */
+const QWEIGHT={easy:{smoke:1,molly:3,he:3},normal:{smoke:3,molly:1,he:1},hard:{smoke:1}};
+const quizType=(l,diff)=>l.type!=="flash"&&!!QWEIGHT[diff][l.type];
+function weightedPick(pool,n,diff,rnd=Math.random){
+  const w=QWEIGHT[diff];
+  return pool.map(x=>({x,k:Math.pow(rnd(),1/(w[x.l.type]||1))})).sort((a,b)=>b.k-a.k).slice(0,n).map(o=>o.x);
+}
+const curMode=()=>((Q.list[Q.i]||{}).mode)||(Q.cfg&&Q.cfg.mode)||QS.mode;
+function dailyList(){
+  const rnd=seededRnd("cs2ul-daily-"+today());
+  const all=MAPS.flatMap(m=>m.lineups.filter(l=>l.video&&quizType(l,"normal")).map(l=>({m,l})));
+  const modes=["pin","mc","spot","mc","pin"];
+  return weightedPick(all,5,"normal",rnd).map((x,i)=>({...x,mode:modes[i]==="spot"&&!spotOK(x.m,x.l,"normal")?"mc":modes[i]}));
+}
+const favPool=()=>{const out=[];MAPS.forEach(m=>m.lineups.forEach((l,i)=>{if(favorites.includes(`${m.id}:${i}`))out.push({m,l})}));return out};
+let QT=null;
+function quizStopTimer(){clearInterval(QT);QT=null;const b=$("#qbar");if(b)b.style.width="0";const tm=$("#qtime");if(tm)tm.textContent=""}
+function quizStartTimer(){
+  quizStopTimer();const tm=Q.cfg?Q.cfg.timer:QS.timer;if(tm==="off")return;
+  const total=Number(tm)*1000,end=Date.now()+total;
+  const tick=()=>{const left=Math.max(0,end-Date.now());
+    $("#qtime").textContent=Math.ceil(left/1000)+"s";$("#qbar").style.width=(left/total*100)+"%";
+    $("#qtime").classList.toggle("low",left<=3000);
+    if(left<=0){quizStopTimer();quizAnswer({timeout:true})}};
+  tick();QT=setInterval(tick,100);
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function quizSetup(){
+  $("#qplay").classList.add("hide");$("#qsetup").classList.remove("hide");
+  const avail=MAPS.filter(m=>m.lineups.length);
+  const box=$("#qmaps");box.innerHTML="";
+  quizStopTimer();$("#quizView").classList.remove("playing");$("#qinfo").style.minHeight="";
+  const rows=[$("#qmodes"),$("#qdiffs"),$("#qtimers"),$("#qcounts")];
+  if(!avail.length){box.innerHTML=`<div class="empty">${t("quizNone")}</div>`;rows.forEach(r=>r.innerHTML="");$("#qstart").classList.add("hide");return}
+  $("#qstart").classList.remove("hide");
+  const favs=favPool();
+  if(QS.map==="fav"&&!favs.length)QS.map="all";
+  if(QS.map!=="all"&&QS.map!=="fav"&&!avail.some(m=>m.id===QS.map))QS.map="all";
+  const chipRow=(el,items,key)=>{el.innerHTML="";items.forEach(([v,label])=>{
+    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;b.setAttribute("aria-pressed",QS[key]===v);
+    b.onclick=()=>{QS[key]=v;S.quiz={...QS};save();quizSetup()};el.appendChild(b)})};
+  const toLearn=learnPool(false),learnedP=learnPool(true);
+  if(QS.map==="learn"&&!(toLearn.length&&learnedP.length))QS.map="all";
+  if(QS.map==="learned"&&!learnedP.length)QS.map="all";
+  chipRow(box,[["all",t("quizAll")],...(favs.length?[["fav","★ Favorites"]]:[]),...(learnedP.length&&toLearn.length?[["learn","📘 To learn"]]:[]),...(learnedP.length?[["learned","✓ Learned"]]:[]),...avail.map(m=>[m.id,m.name])],"map");
+  chipRow($("#qtimers"),[["off","Off"],["10","10 sec"],["20","20 sec"]],"timer");
+  chipRow($("#qcounts"),[[5,"5"],[10,"10"]],"count");
+  chipRow($("#qmodes"),[["pin",t("modePin")],["mc",t("modeMc")],["spot","Throw spot"]],"mode");
+  chipRow($("#qdiffs"),[["easy",t("qdEasy")],["normal",t("qdNormal")],["hard",t("qdHard")]],"diff");
+  $("#qdiffDesc").textContent=QS.mode==="spot"
+    ?{easy:"You see where it lands, pick where it's thrown from. 3 spots far apart.",normal:"You see where it lands, pick where it's thrown from. 4 spots.",hard:"You see where it lands, pick where it's thrown from. 5 spots close together."}[QS.diff]
+    :t({easy:"qdEasyD",normal:"qdNormalD",hard:"qdHardD"}[QS.diff]);
+  let pool=QS.map==="fav"?favs:QS.map==="learn"?toLearn:QS.map==="learned"?learnedP:(QS.map==="all"?avail:avail.filter(m=>m.id===QS.map)).flatMap(m=>m.lineups.map(l=>({m,l})));
+  pool=pool.filter(x=>quizType(x.l,QS.diff));
+  if(QS.mode==="spot")pool=pool.filter(x=>spotOK(x.m,x.l,QS.diff));
+  $("#qstart").classList.toggle("hide",!pool.length);
+  /* Daily challenge */
+  const done=DAILY[today()],ds=dayStreak();
+  $("#qdaily").innerHTML=`<div><b class="t">📅 Daily Challenge</b><span>${done?`Done today: <b>${done.score}/${done.max}</b>`:"5 mixed questions from all maps · a new set every day"}${ds?` · 🔥 <b>${ds}</b>-day streak`:""}</span></div><button type="button" class="qstart" id="qdailyGo">${done?"Play again (practice)":"Play today's challenge"}</button>`;
+  $("#qdailyGo").onclick=()=>quizStart(dailyList(),{daily:true,counted:!done,fixed:true,diff:"normal",timer:"off",mode:"mc"});
+  const best=QBEST[bestKey()];
+  $("#qbest").innerHTML=!pool.length
+    ?(QS.mode==="spot"?"No lineups with throw spots here yet. Throw spot mode needs lineups that have throwX/throwY and other throw spots on the same map.":QS.diff==="hard"?"No smokes here yet. Hard mode asks about smokes only.":"No lineups for the quiz here yet (flashes are not used in the quiz).")
+    :(best?`Best with these settings: <b>${best.score}/${best.max}</b>`:"No best score yet with these settings.")+` · ${Math.min(QS.count,pool.length)} question${Math.min(QS.count,pool.length)===1?"":"s"} from ${pool.length} lineup${pool.length===1?"":"s"}`+(SBEST?` · All-time best streak: 🔥 ${SBEST}`:"");
+  $("#qstart").onclick=()=>quizStart(pool);
+}
+
+function quizChoices(m,l){
+  const seen=new Set([L(l.title)]);
+  let c=m.lineups.filter(o=>{const k=L(o.title);if(o===l||o.type==="flash"||seen.has(k))return false;seen.add(k);return true});
+  shuffle(c);
+  const df=Q.cfg?Q.cfg.diff:QS.diff;
+  if(df==="hard")c.sort((a,b)=>(a.type!==l.type)-(b.type!==l.type)||Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y));
+  else if(df==="normal")c.sort((a,b)=>(a.type!==l.type)-(b.type!==l.type));
+  return shuffle([l,...c.slice(0,QDIFF[df].opts-1)]);
+}
+
+function quizStart(pool,cfg){
+  Q.cfg=cfg||{diff:QS.diff,timer:QS.timer,mode:QS.mode};
+  Q.list=(Q.cfg.fixed?[...pool]:shuffle(weightedPick(pool,Number(QS.count)||5,Q.cfg.diff))).map(x=>({...x,mode:x.mode||Q.cfg.mode}));
+  Q.i=0;Q.score=0;Q.streak=0;Q.maxStreak=0;
+  $("#qsetup").classList.add("hide");$("#qplay").classList.remove("hide");$("#quizView").classList.add("playing");quizAsk();
+}
+
+function quizMedia(l,reveal){
+  const sc=$("#qscreen"),cur=sc.querySelector("video");
+  sc.onclick=null;
+  if(reveal){
+    sc.querySelectorAll(".qmask").forEach(n=>n.remove());
+    if(cur&&cur.dataset.src===l.video){cur.controls=true;cur.loop=!!S.loop;cur.ontimeupdate=null;cur.play().catch(()=>{});return}
+    sc.innerHTML="";
+    const v=document.createElement("video");v.dataset.src=l.video;v.src=l.video;v.controls=true;v.loop=!!S.loop;v.muted=true;v.autoplay=true;v.playsInline=true;
+    v.onerror=()=>{sc.textContent=t("noVideo")+l.video};sc.appendChild(v);addXhair(sc);return;
+  }
+  sc.innerHTML="";
+  const noMedia=()=>{sc.textContent=t("qNoMedia")};
+  if(l.qvideo){
+    const v=document.createElement("video");v.dataset.src=l.qvideo;v.src=l.qvideo;v.muted=true;v.autoplay=true;v.loop=!!S.loop;v.playsInline=true;v.onerror=noMedia;sc.appendChild(v);addXhair(sc);
+  }else if(l.qimg){
+    const im=new Image();im.onerror=noMedia;im.src=l.qimg;im.style.cssText="width:100%;height:100%;object-fit:cover";sc.appendChild(im);
+  }else{
+    const stop=Math.max(1,(Number(l.qstop)||4)+QDIFF[Q.cfg?Q.cfg.diff:QS.diff].extra);
+    const v=document.createElement("video");v.dataset.src=l.video;v.src=l.video;v.muted=true;v.autoplay=true;v.playsInline=true;v.onerror=noMedia;
+    stopAt(v,stop,()=>!Q.ans);
+    sc.appendChild(v);addXhair(sc);
+    /* Atış kamerasını (sol alttaki küçük pencere) cevaplanana kadar gizle */
+    const mk=l.qmask===false?null:(Array.isArray(l.qmask)?l.qmask:QUIZ_MASK);
+    if(mk){const d=document.createElement("div");d.className="qmask";d.style.cssText=`left:${mk[0]}%;top:${mk[1]}%;width:${mk[2]}%;height:${mk[3]}%`;d.innerHTML="<span>Throw cam hidden</span>";sc.appendChild(d)}
+    sc.onclick=()=>{if(!Q.ans){v.currentTime=0;v.play().catch(()=>{})}};
+  }
+}
+
+function quizAsk(){
+  if(Q.i>=Q.list.length)return quizEnd();
+  const {m,l}=Q.list[Q.i],mode=curMode();Q.ans=false;
+  $("#qprog").textContent=`${Q.cfg.daily?"Daily · ":""}${Q.i+1}/${Q.list.length}`;quizScore();
+  const radar=$("#qradar");drawRadar(m,radar);radar.classList.toggle("qpin",mode==="pin");
+  const ask=t("qAsk").replace("{0}",L(TYPES[l.type].name));
+  if(mode==="spot"){
+    const sc=$("#qscreen");sc.onclick=null;
+    sc.innerHTML=`<div class="qspotcard">${icon(l.type,sideOf(l))}<b>Pick the throw spot</b><span>The video unlocks after you answer.</span></div>`;
+    quizMark(l.x,l.y,icon(l.type,sideOf(l)),"ans"+(sideOf(l)==="CT"?" ct":""),TYPES[l.type].color);
+    Q.spots=quizSpots(m,l,Q.cfg.diff);
+    const letters=Q.spots.map((_,i)=>"ABCDE"[i]);
+    $("#qinfo").innerHTML=`<h3>Where do you throw the ${escH(L(l.title))} from?</h3><p>The star shows where it lands (${sideOf(l)} side). Pick the throw spot ${letters[0]}–${letters[letters.length-1]} on the radar.</p>`;
+    Q.spots.forEach((sp,i)=>{const b=document.createElement("button");b.type="button";b.className="qspot";b.textContent=letters[i];
+      b.style.cssText=`left:${sp.x}%;top:${sp.y}%`;b._spot=sp;b.onclick=e=>{e.stopPropagation();quizAnswer({spot:sp,btn:b})};radar.appendChild(b)});
+  }else if(mode==="mc"){
+    quizMedia(l,false);
+    $("#qinfo").innerHTML=`<h3>${ask}</h3><p>${t("qHintMc")}</p><div class="qopts" id="qopts"></div>`;
+    const box=$("#qopts");
+    quizChoices(m,l).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="qopt";b.textContent=L(o.title);
+      b.onclick=()=>quizAnswer({pick:o,btn:b});box.appendChild(b)});
+  }else{
+    quizMedia(l,false);
+    $("#qinfo").innerHTML=`<h3>${ask}</h3><p>${t("qHint")}</p>`;
+  }
+  $("#qnext").classList.add("hide");
+  fitQuiz();
+  quizStartTimer();
+}
+
+function quizAnsHTML(l,verdict,pts){
+  const it=Q.list[Q.i],ok=it&&isLearned(it.m,l);
+  return `<h3>${verdict} +${pts}<small class="vt">${sub(l)}</small></h3>${curMode()==="mc"?"":`<p>${L(l.title)}</p>`}${l.desc?`<p class="qd">${L(l.desc)}</p>`:""}${thr(l)}<button type="button" class="qlearn" aria-pressed="${ok}">${ok?"✓ Learned":"Mark as learned"}</button>`;
+}
+function quizScore(){$("#qscore").innerHTML=`${Q.score} ${t("pts")}${Q.streak>=2?`<span class="qstreak" title="Correct answers in a row">🔥 ${Q.streak}</span>`:""}`}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#qinfo .qlearn");if(!b)return;
+  const it=Q.list[Q.i];if(!it)return;
+  const ok=!isLearned(it.m,it.l);setLearn(it.m,it.l,{ok});
+  b.setAttribute("aria-pressed",ok);b.textContent=ok?"✓ Learned":"Mark as learned";
+});
+/* Size the quiz so radar, video, every answer and the Next button fit on one screen. */
+function fitQuiz(){
+  const qv=$("#quizView"),qp=$("#qplay");
+  if(!qv||qv.classList.contains("hide")||!qv.classList.contains("playing")||qp.classList.contains("hide"))return;
+  const lay=qp.querySelector(".layout"),side=qp.querySelector(".side"),info=$("#qinfo"),opts=$("#qopts");
+  if(innerWidth<=980){lay.style.removeProperty("--qrs");lay.style.removeProperty("--qvw");info.style.minHeight="";return}
+  const limit=innerHeight-14;
+  const top=lay.getBoundingClientRect().top+scrollY;
+  const H=Math.max(260,limit-top);
+  const gap=22,minCol=440,radarMax=Math.min(720,H);
+  const maxW=Math.max(minCol,Math.min(820,qp.clientWidth-gap-radarMax));
+  const scr=$("#qscreen");
+  const cur=Q.list[Q.i];
+  const measure=()=>{
+    info.style.minHeight="";
+    let h=info.offsetHeight;
+    if(cur&&!Q.ans){
+      const c=document.createElement("div");c.className="info qmeasure";c.style.width=info.clientWidth+"px";
+      c.innerHTML=quizAnsHTML(cur.l,"Correct!",3);
+      if(opts)c.insertBefore(opts.cloneNode(true),c.children[1]);
+      info.parentNode.appendChild(c);h=Math.max(h,c.offsetHeight);c.remove();
+    }
+    info.style.minHeight=h+"px";
+  };
+  const run=()=>{
+    let w=maxW;
+    for(let k=0;k<6;k++){
+      const col=Math.max(w,minCol);
+      lay.style.setProperty("--qvw",Math.round(col)+"px");
+      lay.style.setProperty("--qrs",Math.round(Math.max(300,Math.min(radarMax,qp.clientWidth-gap-col)))+"px");
+      scr.style.width=w<col?Math.round(w)+"px":"";
+      measure();
+      const over=side.getBoundingClientRect().bottom+scrollY-limit;
+      const nw=Math.max(260,Math.min(maxW,(w*9/16-over)*16/9));
+      if(Math.abs(nw-w)<2)break;w=nw;
+    }
+    return w;
+  };
+  if(opts)opts.classList.remove("two");
+  let w=run();
+  if(w<600&&opts){opts.classList.add("two");const w2=run();if(w2<w){opts.classList.remove("two");w=run()}else w=w2}
+}
+addEventListener("resize",()=>{clearTimeout(fitQuiz.t);fitQuiz.t=setTimeout(fitQuiz,60)});
+
+function quizMark(x,y,html,cls,pc){
+  const p=document.createElement("div");p.className="pin static "+cls;p.style.cssText=`left:${x}%;top:${y}%;--pc:${pc}`;p.innerHTML=html;$("#qradar").appendChild(p);
+}
+
+function quizAnswer(ans){
+  if(Q.ans||!Q.list[Q.i])return;
+  const {l}=Q.list[Q.i],D=QDIFF[Q.cfg.diff],mode=curMode();Q.ans=true;quizStopTimer();
+  let pts=0,verdict;
+  const radar=$("#qradar");
+  if(Number.isFinite(Number(l.throwX))&&Number.isFinite(Number(l.throwY))){
+    const ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");
+    sv.setAttribute("class","links");sv.setAttribute("viewBox","0 0 100 100");sv.setAttribute("preserveAspectRatio","none");
+    const ln=document.createElementNS(ns,"line");ln.setAttribute("class","route-line"+(sideOf(l)==="CT"?" ct":""));
+    ln.setAttribute("x1",l.throwX);ln.setAttribute("y1",l.throwY);ln.setAttribute("x2",l.x);ln.setAttribute("y2",l.y);sv.appendChild(ln);
+    const c=document.createElementNS(ns,"circle");c.setAttribute("class","throw-marker"+(sideOf(l)==="CT"?" ct":""));c.setAttribute("cx",l.throwX);c.setAttribute("cy",l.throwY);c.setAttribute("r","1.25");sv.appendChild(c);
+    radar.appendChild(sv);
+  }
+  const spotsDone=()=>document.querySelectorAll("#qradar .qspot").forEach(b=>{b.disabled=true;if(b._spot&&b._spot.ok)b.classList.add("right");else if(b!==ans.btn)b.classList.add("fade")});
+  if(ans.timeout){
+    verdict="Time's up!";
+    document.querySelectorAll("#qopts .qopt").forEach(b=>{b.disabled=true;if(b.textContent===L(l.title))b.classList.add("right")});
+    spotsDone();
+  }else if(ans.spot){
+    const ok=!!ans.spot.ok;pts=ok?3:0;verdict=t(ok?"correct":"wrong");
+    spotsDone();if(!ok)ans.btn.classList.add("wrong");
+  }else if(ans.pick){
+    const ok=ans.pick===l;pts=ok?3:0;verdict=t(ok?"correct":"wrong");
+    document.querySelectorAll("#qopts .qopt").forEach(b=>{b.disabled=true;if(b.textContent===L(l.title))b.classList.add("right")});
+    if(!ok){ans.btn.classList.add("wrong");quizMark(ans.pick.x,ans.pick.y,"✕","guess","var(--accent)")}
+  }else{
+    const d=Math.hypot(ans.x-l.x,ans.y-l.y);pts=d<=D.r3?3:d<=D.r1?1:0;
+    verdict=t(pts===3?"hit":pts?"near":"miss");
+    quizMark(ans.x,ans.y,"✕","guess","var(--accent)");
+  }
+  if(mode!=="spot")quizMark(l.x,l.y,icon(l.type,sideOf(l)),"ans"+(sideOf(l)==="CT"?" ct":""),TYPES[l.type].color);
+  Q.score+=pts;
+  if(pts===3){Q.streak++;Q.maxStreak=Math.max(Q.maxStreak,Q.streak)}else Q.streak=0;
+  quizMedia(l,true);
+  quizScore();
+  const opts=$("#qopts");
+  $("#qinfo").innerHTML=quizAnsHTML(l,verdict,pts);
+  if(opts)$("#qinfo").insertBefore(opts,$("#qinfo").children[1]);
+  const n=$("#qnext");n.textContent=t(Q.i+1<Q.list.length?"qNext":"qFinish");
+  n.onclick=()=>{Q.i++;quizAsk()};n.classList.remove("hide");
+}
+
+function quizEnd(){
+  $("#qprog").textContent="";$("#qscore").textContent="";
+  $("#qradar").innerHTML="";$("#qradar").classList.remove("qpin");$("#qscreen").innerHTML="🎯";$("#qscreen").onclick=null;
+  quizStopTimer();
+  const max=Q.list.length*3;
+  const newStreak=Q.maxStreak>SBEST;if(newStreak){SBEST=Q.maxStreak;try{localStorage.setItem(STREAK_KEY,String(SBEST))}catch(e){}}
+  const streakLine=`<p class="qendl">Longest streak this round: 🔥 ${Q.maxStreak}${newStreak&&SBEST>=2?` · <b>new all-time best!</b>`:` · all-time best: ${SBEST}`}</p>`;
+  if(Q.cfg.daily){
+    if(Q.cfg.counted&&!DAILY[today()]){DAILY[today()]={score:Q.score,max};try{localStorage.setItem(DAILY_KEY,JSON.stringify(DAILY))}catch(e){}}
+    const ds=dayStreak();
+    $("#qinfo").innerHTML=`<h3>📅 Daily Challenge: ${Q.score}/${max}</h3>`+(Q.cfg.counted?`<p class="qnewbest">${ds>1?`🔥 ${ds}-day streak! Come back tomorrow to keep it going.`:"Done for today! Come back tomorrow for a new set."}</p>`:`<p class="qendl">Practice run, today's counted score stays ${DAILY[today()]?DAILY[today()].score+"/"+DAILY[today()].max:"-"}.</p>`)+streakLine;
+  }else{
+    const k=bestKey(),prev=QBEST[k];
+    const isBest=!prev||Q.score>prev.score;
+    if(isBest){QBEST[k]={score:Q.score,max,date:new Date().toISOString().slice(0,10)};try{localStorage.setItem(BEST_KEY,JSON.stringify(QBEST))}catch(e){}}
+    $("#qinfo").innerHTML=`<h3>${t("qDone")}: ${Q.score}/${max}</h3>`+(isBest&&Q.score>0?`<p class="qnewbest">★ New best!</p>`:prev?`<p>Best: ${prev.score}/${prev.max}</p>`:"")+streakLine;
+  }
+  const n=$("#qnext");n.textContent=t("qAgain");n.classList.remove("hide");n.onclick=quizSetup;
+}
+
+$("#qradar").addEventListener("click",e=>{
+  if(curMode()!=="pin"||Q.ans||!Q.list[Q.i])return;
+  const r=e.currentTarget.getBoundingClientRect();
+  quizAnswer({x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100});
+});
+
+/* ---------- Genel ---------- */
+function sync(){
+  document.documentElement.dataset.theme=S.theme;
+  document.documentElement.lang=S.lang||"tr";
+  $("#themeBtn").textContent=S.theme==="dark"?"☾":"☀";
+  $("#themeBtn").title=t("toggleTheme");$("#setBtn").title=t("settings");
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll("[data-lg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lg===S.lang));
+  document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===S.theme));
+  $("#autoplay").checked=S.autoplay;
+  $("#loopToggle").checked=!!S.loop;
+  $("#xhairToggle").checked=S.xhair!==false;document.body.classList.toggle("no-xhair",S.xhair===false);
+  $("#langRow").classList.toggle("hide",!!FORCE_LANG);
+  $("#langGate").classList.toggle("hide",!!S.lang);
+  renderHome();
+  if(state.map){$("#radar").querySelector(".note")&&drawRadar();renderMap()}
+}
+
+document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{S.lang=b.dataset.lg;save();sync()});
+document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();sync()});
+$("#themeBtn").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";save();sync()};
+$("#setBtn").onclick=()=>$("#dlg").showModal();
+$("#close").onclick=()=>$("#dlg").close();
+$("#closeDifficultyGuide").onclick=()=>$("#difficultyGuide").close();
+document.addEventListener("click",e=>{
+  if(e.target.closest(".difficulty-help"))$("#difficultyGuide").showModal();
+});
+$("#difficultyGuide").addEventListener("click",e=>{
+  const dialog=$("#difficultyGuide");
+  if(e.target!==dialog)return;
+  const rect=dialog.getBoundingClientRect();
+  const outside=e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom;
+  if(outside)dialog.close();
+});
+$("#autoplay").onchange=e=>{S.autoplay=e.target.checked;save()};
+$("#loopToggle").onchange=e=>{S.loop=e.target.checked;save();document.querySelectorAll("#screen video,#qscreen video").forEach(v=>v.loop=S.loop)};
+$("#xhairToggle").onchange=e=>{S.xhair=e.target.checked;save();document.body.classList.toggle("no-xhair",!S.xhair)};
+/* Progress backup: everything that lives only in this browser */
+const PROG_KEYS=[LEARN_KEY,FAVORITES_KEY,"cs2ul_quiz_best_v1","cs2ul_daily_v1","cs2ul_quiz_streak_v1"];
+$("#progCopy").onclick=()=>{
+  const data={app:"cs2ul",v:1,date:new Date().toISOString()};
+  PROG_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)data[k]=JSON.parse(v)}catch(e){}});
+  const txt=JSON.stringify(data),b=$("#progCopy");
+  const done=()=>{b.textContent="✓ Copied! Paste it into a .txt file";setTimeout(()=>b.textContent="📋 Copy backup",2200)};
+  const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){prompt("Copy this backup:",txt)}ta.remove()};
+  try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}
+};
+$("#progLoad").onclick=()=>{
+  const txt=prompt("Paste your backup text here. This replaces the current progress in this browser.");
+  if(!txt)return;
+  let data;try{data=JSON.parse(txt)}catch(e){alert("That doesn't look like a backup (could not read it).");return}
+  if(!data||data.app!=="cs2ul"){alert("That doesn't look like a CS2 Utility Library backup.");return}
+  PROG_KEYS.forEach(k=>{if(k in data)try{localStorage.setItem(k,JSON.stringify(data[k]))}catch(e){}});
+  location.reload();
+};
+$("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={lang:FORCE_LANG,theme:"dark",autoplay:true};$("#dlg").close();sync()};
+function renderFavorites(){
+  const list=$("#favList");list.innerHTML="";
+  const entries=[];
+  MAPS.forEach(m=>m.lineups.forEach((l,i)=>{if(favorites.includes(`${m.id}:${i}`))entries.push({m,l,key:`${m.id}:${i}`})}));
+  // Remove stale entries if a lineup was deleted or reordered in data.js.
+  const valid=new Set(entries.map(x=>x.key));favorites=favorites.filter(x=>valid.has(x));saveFavorites();updateFavoriteCount();
+  $("#favSubtitle").textContent=t("favoriteHint");
+  if(!entries.length){list.innerHTML=`<div class="fav-empty">★<br>${t("noFavorites")}</div>`;return}
+  entries.forEach(({m,l})=>{
+    const b=document.createElement("button");b.className="fav-entry";b.innerHTML=`<span class="ic" style="--pc:${TYPES[l.type].color}">${icon(l.type,sideOf(l))}</span><span><b>${L(l.title)}</b><span class="fav-map">${m.name} · ${L(TYPES[l.type].name)}</span></span><span style="margin-left:auto;color:var(--sand)">›</span>`;
+    b.onclick=()=>{$("#favoritesDialog").close();state.map=m;state.type=l.type;state.q="";state.sel=l;$("#q").value="";show("mapView");$("#mapName").textContent=m.name;drawRadar();renderMap()};list.appendChild(b);
+  });
+}
+$("#favoritesBtn").onclick=()=>{renderFavorites();$("#favoritesDialog").showModal()};
+$("#closeFavorites").onclick=()=>$("#favoritesDialog").close();
+$("#favoritesDialog").addEventListener("click",e=>{const d=$("#favoritesDialog");if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+updateFavoriteCount();
+$("#homeBtn").onclick=()=>show("home");
+$("#back").onclick=()=>show("home");
+$("#qback").onclick=()=>show("home");$("#qquit").onclick=()=>show("home");
+$("#quizBtn").onclick=()=>{show("quizView");quizSetup()};
+$("#q").oninput=e=>{state.q=e.target.value;renderMap()};
+
+$("#radar").addEventListener("click",e=>{
+  if(e.target.closest(".pin,.tpin"))return;
+
+  // Boş alana tıklanınca seçili lineup'ı temizle.
+  state.sel=null;state.ganchor=null;
+  renderMap();
+
+  const r=e.currentTarget.getBoundingClientRect();
+  const txt=`x:${Math.round((e.clientX-r.left)/r.width*100)}, y:${Math.round((e.clientY-r.top)/r.height*100)}`;
+  let c=$("#coord");
+  if(!c){
+    c=document.createElement("div");
+    c.id="coord";
+    c.className="note";
+    c.style.cssText="left:10px;right:auto;bottom:8px;z-index:6;font-weight:600;font-size:15px";
+    $("#radarFrame").appendChild(c);
+  }
+  c.textContent=txt;
+  try{navigator.clipboard.writeText(txt)}catch(err){}
+});
+
+
+/* ============ EDITOR MODE ============
+   Ayarlar > "Editor mode" açıkken: radarda önce iniş, sonra atış noktasına tıkla,
+   formu doldur, "Add lineup" de. Satırları kopyalayıp data.js'e yapıştır. */
+const DRAFT_KEY="cs2ul_drafts_v1";
+let drafts={};
+try{drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}")||{}}catch(e){drafts={}}
+const saveDrafts=()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}};
+const THROW_KEYS=["Jump","Left Click","Right Click","Hold W","Hold A","Hold S","Hold D","Crouch","Walk","Run"];
+const DIFF_NAMES=["Easy","Medium","Hard","Very Hard","Expert"];
+const TYPE_WORDS={smoke:["smoke"],molly:["molly","molotov"],flash:["flash"],he:["he"]};
+const quizName=v=>v?v.replace(/(\.mp4)?$/i,"-quiz.mp4"):"";
+const ED={editing:null,qname:"",mode:"lineup",pts:[],setpos:"",side:"T",hasQ:false,mapId:null,step:"land",x:null,y:null,tx:null,ty:null,type:"smoke",variant:"T Base",title:"",keys:[],throwText:"",diff:2,desc:"",descTouched:false,video:"",videoTouched:false,qstop:3,titleTouched:false,variantTouched:false,keepSpot:false,pickUrl:""};
+const slug=v=>String(v||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const qs=v=>JSON.stringify(v);
+const r1=v=>Math.round(v*10)/10;
+
+/* Video adı: atış yeri + iniş yeri + tür, ör. t-spawn-xbox-smoke.mp4 (aynısı varsa smoke2, smoke3...) */
+function autoVideo(){
+  const m=state.map;if(!m)return"";
+  const combo=ED.mode==="combo";
+  const from=slug(ED.variant);
+  let land="";
+  if(combo)land=ED.pts.map(p=>slug(p.label)).filter(Boolean).join("-")||slug(ED.title);
+  else if(!ED.titleTouched)land=slug(nearestCallout(m,ED.x,ED.y));
+  if(!land)land=slug(String(ED.title||"").replace(/\s+from\s+.*$/i,""));
+  land=land.replace(/-(smoke|molly|molotov|flash|he|grenade|combo)$/,"");
+  if(!land)return"";
+  const tw=combo?"combo":ED.type;
+  const base=[from,land].filter(Boolean).join("-")+"-"+tw;
+  const used=new Set();
+  m.lineups.forEach(l=>used.add(stripVid(m,l.video)));
+  if(typeof COMBOS!=="undefined")COMBOS.filter(c=>c.map===m.id).forEach(c=>used.add(stripVid(m,c.video)));
+  [...(drafts[m.id]||[]),...(drafts["combo:"+m.id]||[])].forEach(d=>used.add(d.video));
+  let name=base+".mp4",i=2;while(used.has(name)){name=`${base}${i}.mp4`;i++}
+  return name;
+}
+const autoDesc=()=>ED.variant?`Thrown from ${ED.variant}.`:"";
+/* Callout'lardan otomatik başlık ve variant: iniş noktasına en yakın callout -> başlık, atış noktasına en yakın -> variant */
+const coName=v=>String(v).replace(/\s*\n\s*/g," ").trim();
+const CO_SKIP=new Set(["Default","Boost","Close"]);
+function nearestCallout(m,x,y){
+  const list=m&&(m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]));
+  if(!list||x==null||y==null)return"";
+  let best="",bd=1e9;
+  for(const [n,cx,cy] of list){const nm=coName(n);if(CO_SKIP.has(nm))continue;const d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=nm}}
+  return bd<18?best:"";
+}
+const TYPE_TITLE={smoke:"Smoke",molly:"Molly",flash:"Flash",he:"Grenade"};
+function autoTitle(){
+  if(ED.mode==="combo")return"";
+  const land=nearestCallout(state.map,ED.x,ED.y);if(!land)return"";
+  const v=ED.variant.trim();
+  return `${land} ${TYPE_TITLE[ED.type]||""}`.trim()+(ED.type!=="smoke"&&v&&v!==land?` from ${v}`:"");
+}
+
+const cleanSetpos=v=>String(v||"").replace(/\s+/g," ").trim();
+function comboLine(m,d){
+  const parts=[`map:${qs(m.id)}`];
+  if(d.side==="CT")parts.push(`side:"CT"`);
+  parts.push(`title:${qs(d.title)}`,`difficulty:${d.difficulty}`);
+  if(d.desc)parts.push(`desc:${qs(d.desc)}`);
+  if(d.throw)parts.push(`throw:${qs(d.throw)}`);
+  if(d.throwX!=null)parts.push(`throwX:${d.throwX}`,`throwY:${d.throwY}`);
+  parts.push(`video:${qs("videos/"+m.id+"/"+d.video)}`);
+  if(d.setpos)parts.push(`setpos:${qs(d.setpos)}`);
+  parts.push(`points:[${d.points.map(p=>`{type:${qs(p.type)}, x:${p.x}, y:${p.y}${p.label?`, label:${qs(p.label)}`:""}}`).join(", ")}]`);
+  return "{"+parts.join(", ")+"},";
+}
+function draftLine(m,d){
+  const parts=[];
+  if(d.side==="CT")parts.push(`side:"CT"`);
+  parts.push(`type:${qs(d.type)}`);
+  if(d.variant)parts.push(`variant:${qs(d.variant)}`);
+  parts.push(`title:${qs(d.title)}`,`difficulty:${d.difficulty}`);
+  if(d.desc)parts.push(`desc:${qs(d.desc)}`);
+  if(d.throw)parts.push(`throw:${qs(d.throw)}`);
+  parts.push(`x:${d.x}`,`y:${d.y}`);
+  if(d.throwX!=null)parts.push(`throwX:${d.throwX}`,`throwY:${d.throwY}`);
+  parts.push(`video:${qs("videos/"+m.id+"/"+d.video)}`);
+  if(d.qvideo)parts.push(`qvideo:${qs("videos/"+m.id+"/"+d.qvideo)}`);
+  if(d.setpos)parts.push(`setpos:${qs(d.setpos)}`);
+  parts.push(`qstop:${d.qstop}`);
+  return "{"+parts.join(", ")+"},";
+}
+
+function buildEditor(){
+  const panel=$("#editorPanel");
+  panel.innerHTML=`
+    <div class="ed-head"><h3>Editor</h3><div class="ed-mode" role="group"><button type="button" data-m="lineup">Lineup</button><button type="button" data-m="combo">Combo</button></div></div>
+    <div class="ed-editing hide" id="edEditing"><span>Editing: <b id="edEditTitle"></b></span><button type="button" class="ed-btn" id="edCancelEdit">Cancel</button></div>
+
+    <section class="ed-sec">
+      <div class="ed-sech"><b>1</b>Points on the radar</div>
+      <div class="ed-step" role="group">
+        <button type="button" id="edLand">Landing</button>
+        <button type="button" id="edThrow">Throw</button>
+        <button type="button" class="ed-btn ed-ghost" id="edReset">Reset</button>
+      </div>
+      <div class="ed-pts" id="edPts"></div>
+      <p class="ed-tip"><b>Right-click</b> a star or a green throw dot to use the exact same spot.</p>
+    </section>
+
+    <section class="ed-sec">
+      <div class="ed-sech"><b>2</b>Details</div>
+      <div class="ed-grid">
+        <div class="ed-lab">Side<div class="ed-chips" id="edSide"><button type="button" data-s="T">T</button><button type="button" data-s="CT">CT</button></div></div>
+        <label>Type<select id="edType"><option value="smoke">Smoke</option><option value="molly">Molotov</option><option value="flash">Flash</option><option value="he">HE</option></select></label>
+        <label class="ed-full"><span>Title <small class="ed-auto" id="edTitleAuto">· auto</small></span><input type="text" id="edTitle" placeholder="Click the landing point first" autocomplete="off"></label>
+        <label class="ed-full"><span>Thrown from <small class="ed-auto" id="edVarAuto">· auto</small></span><input type="text" id="edVariant" list="edVariants" placeholder="Set the throw point first" autocomplete="off"><datalist id="edVariants"></datalist></label>
+        <div class="ed-lab ed-full">Throw keys<div class="ed-chips" id="edKeys"></div><input type="text" id="edThrowText" placeholder="or type it: Jump + Left Click" autocomplete="off"></div>
+        <div class="ed-lab ed-full">Difficulty<div class="ed-chips" id="edDiff"></div></div>
+      </div>
+    </section>
+
+    <section class="ed-sec">
+      <div class="ed-sech"><b>3</b>Video</div>
+      <div class="ed-lab"><span>File name <small class="ed-auto">· auto: throw spot + landing + type</small></span>
+        <div class="ed-vrow"><input type="text" id="edVideo" autocomplete="off"><button type="button" class="ed-btn" id="edCopyName">Copy name</button></div></div>
+      <small class="ed-hint" id="edPickInfo"></small>
+      <div class="ed-vrow"><button type="button" class="ed-btn" id="edLoadVid">↻ Load video</button><button type="button" class="ed-btn" id="edPick">📁 Preview a file…</button><input type="file" id="edPickFile" accept="video/*" hidden></div>
+      <div class="ed-vprev hide" id="edVprev"><video id="edPrev" controls muted playsinline preload="metadata"></video></div>
+      <div class="ed-qrow ed-lineonly"><label>Quiz stop<span class="ed-qin"><input type="number" id="edQstop" min="0" step="0.1"> s</span></label><button type="button" class="ed-btn" id="edSetStop" disabled>⏱ Set from video</button><span class="ed-hint" id="edStopInfo"></span></div>
+    </section>
+
+    <details class="ed-more"><summary>More options <small>(description, setpos)</small></summary>
+      <label>Description<input type="text" id="edDesc" autocomplete="off"></label>
+      <label><span>setpos <small class="ed-auto">· optional, paste the getpos output</small></span><input type="text" id="edSetpos" placeholder="setpos ...;setang ..." autocomplete="off"></label>
+    </details>
+
+    <div class="ed-actions ed-save"><button type="button" class="ed-primary" id="edAdd">Add lineup</button>
+      <label class="ed-check ed-keep ed-lineonly"><input type="checkbox" id="edKeep"><span>Keep throw spot for the next one</span></label></div>
+    <p class="ed-note" id="edMsg"></p>
+
+    <section class="ed-sec ed-outsec">
+      <div class="ed-sech">Save to data.js<span class="ed-count" id="edDlInfo"></span></div>
+      <div class="ed-drafts" id="edDrafts"></div>
+      <div class="ed-actions"><button type="button" class="ed-primary" id="edCopyAll">📋 Copy full data.js</button><button type="button" class="ed-btn ed-ghost" id="edClear">Clear drafts</button></div>
+      <p class="ed-note">Open data.js in Notepad, Ctrl+A, Ctrl+V, save, then Ctrl+F5 here.</p>
+    </section>
+    <div hidden><textarea id="edOut"></textarea><span id="edOutLabel"></span><p id="edHelp"></p><button type="button" id="edCopy"></button><button type="button" id="edDownload"></button><input type="checkbox" id="edHasQ"><b id="edQName"></b><div id="edCoords"></div></div>`;
+  const keys=$("#edKeys");
+  THROW_KEYS.forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;
+    b.onclick=()=>{const i=ED.keys.indexOf(k);if(i>=0)ED.keys.splice(i,1);else ED.keys.push(k);ED.throwText=ED.keys.join(" + ");edSync()};keys.appendChild(b)});
+  const diff=$("#edDiff");
+  DIFF_NAMES.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1} ${n}`;b.dataset.d=i+1;b.onclick=()=>{ED.diff=i+1;edSync()};diff.appendChild(b)});
+  $("#edLand").onclick=()=>{ED.step="land";edSync()};
+  $("#edThrow").onclick=()=>{ED.step="throw";edSync()};
+  $("#edReset").onclick=()=>{ED.x=ED.y=ED.tx=ED.ty=null;ED.pts=[];ED.step="land";edSync();editorOverlay()};
+  $("#edTitle").oninput=e=>{ED.title=e.target.value;ED.titleTouched=!!e.target.value.trim();edSync()};
+  $("#edKeep").onchange=e=>{ED.keepSpot=e.target.checked};
+  $("#edPick").onclick=()=>$("#edPickFile").click();
+  $("#edPickFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(ED.pickUrl)URL.revokeObjectURL(ED.pickUrl);ED.pickUrl=URL.createObjectURL(f);ED.pickName=f.name;ED.pickSize=f.size;
+    edPreview(true,true);e.target.value="";edSync()};
+  $("#edLoadVid").onclick=()=>{if(ED.pickUrl){URL.revokeObjectURL(ED.pickUrl);ED.pickUrl="";ED.pickName=""}edPreview(true,true);edSync()};
+  $("#edCopyName").onclick=()=>{const n=($("#edVideo").value||"").trim(),b=$("#edCopyName");if(!n)return;
+    const ok=()=>{b.textContent="✓ Copied";setTimeout(()=>b.textContent="Copy name",1400)};
+    try{navigator.clipboard.writeText(n).then(ok,()=>{const i=$("#edVideo");i.select();document.execCommand("copy");ok()})}catch(err){const i=$("#edVideo");i.select();try{document.execCommand("copy");ok()}catch(e2){}}};
+  $("#edSetStop").onclick=()=>{const v=$("#edPrev");if(!v||!v.duration)return;v.pause();ED.qstop=Math.max(.5,Math.round(v.currentTime*10)/10);
+    const q=$("#edQstop");if(q)q.value=ED.qstop;$("#edStopInfo").textContent=`✓ set to ${ED.qstop}s`};
+  $("#edTitle").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edAdd()}};
+  $("#edType").onchange=e=>{ED.type=e.target.value;edSync();editorOverlay()};
+  $("#edVariant").oninput=e=>{ED.variant=e.target.value;ED.variantTouched=!!e.target.value.trim();edSync()};
+  $("#edThrowText").oninput=e=>{ED.throwText=e.target.value};
+  $("#edDesc").oninput=e=>{ED.desc=e.target.value;ED.descTouched=true};
+  $("#edVideo").oninput=e=>{ED.video=e.target.value;ED.videoTouched=!!e.target.value.trim();edSync()};
+  $("#edVideo").onchange=()=>edPreview(true,true);
+  document.querySelectorAll("#edSide button").forEach(b=>b.onclick=()=>{ED.side=b.dataset.s;if(ED.side==="CT"&&ED.variant==="T Base")ED.variant="CT Spawn";if(ED.side==="T"&&ED.variant==="CT Spawn")ED.variant="T Base";edSync();editorOverlay()});
+  $("#edHasQ").onchange=e=>{ED.hasQ=e.target.checked;edSync()};
+  $("#edSetpos").oninput=e=>{ED.setpos=e.target.value};
+  document.querySelectorAll("#editorPanel .ed-mode button").forEach(b=>b.onclick=()=>{ED.editing=null;ED.mode=b.dataset.m;ED.x=ED.y=ED.tx=ED.ty=null;ED.pts=[];ED.step="land";ED.videoTouched=false;edSync();editorOverlay()});
+  $("#edQstop").oninput=e=>{const v=parseFloat(String(e.target.value).replace(",","."));ED.qstop=isNaN(v)?3:v};
+  $("#edAdd").onclick=edAdd;
+  $("#edCancelEdit").onclick=()=>cancelEdit();
+  $("#edDownload").onclick=downloadData;
+  $("#edCopyAll").onclick=copyDataJs;
+  $("#edCopy").onclick=edCopy;
+  $("#edClear").onclick=()=>{const m=state.map,k=draftKey(m);if(!m||!(drafts[k]||[]).length)return;if(confirm("Delete all "+(ED.mode==="combo"?"combo ":"")+"drafts for "+m.name+"?")){drafts[k]=[];saveDrafts();edSync();editorOverlay()}};
+  panel.dataset.built="1";
+}
+
+const draftKey=m=>m?(ED.mode==="combo"?"combo:"+m.id:m.id):"";
+function edAdd(){
+  const m=state.map,msg=$("#edMsg");
+  if(!m)return;
+  if(!ED.title.trim()){msg.textContent="Enter a title first.";$("#edTitle").focus();return}
+  if(ED.mode==="combo"){
+    if(ED.pts.length<2){msg.textContent="Click at least 2 landing points on the radar.";ED.step="land";edSync();return}
+    const d={side:ED.side,title:ED.title.trim(),difficulty:ED.diff,desc:(ED.descTouched?ED.desc:autoDesc()).trim(),throw:ED.throwText.trim(),
+      throwX:ED.tx==null?null:r1(ED.tx),throwY:ED.ty==null?null:r1(ED.ty),video:(ED.videoTouched?ED.video:autoVideo()).trim(),
+      setpos:cleanSetpos(ED.setpos),points:ED.pts.map(p=>({type:p.type,x:r1(p.x),y:r1(p.y),label:p.label.trim()}))};
+    const k=draftKey(m);(drafts[k]=drafts[k]||[]).push(d);saveDrafts();
+    msg.textContent=`Added combo "${d.title}". ${drafts[k].length} combo draft(s) for ${m.name}.`;
+    ED.title="";ED.titleTouched=false;ED.variantTouched=false;ED.keys=[];ED.throwText="";ED.pts=[];ED.tx=ED.ty=null;ED.step="land";ED.descTouched=false;ED.videoTouched=false;ED.desc="";ED.video="";ED.setpos="";
+    if(ED.pickUrl){URL.revokeObjectURL(ED.pickUrl);ED.pickUrl="";ED.pickName=""}$("#edPickInfo").textContent="";
+    $("#edTitle").value="";$("#edSetpos").value="";edPreview(false);edSync();editorOverlay();$("#edTitle").focus();return;
+  }
+  if(ED.x==null){msg.textContent="Click the landing point on the radar first.";ED.step="land";edSync();return}
+  if(ED.editing){
+    const l=ED.editing,m=state.map,vid=(ED.video||autoVideo()).trim(),path=v=>v.includes("/")?v:"videos/"+m.id+"/"+v;
+    const upd={side:ED.side==="CT"?"CT":undefined,type:ED.type,variant:ED.variant.trim()||undefined,
+      title:L(l.title)===ED.title.trim()?l.title:ED.title.trim(),difficulty:ED.diff,
+      desc:(l.desc&&L(l.desc)===ED.desc.trim())?l.desc:(ED.desc.trim()||undefined),throw:ED.throwText.trim()||undefined,
+      x:r1(ED.x),y:r1(ED.y),throwX:ED.tx==null?undefined:r1(ED.tx),throwY:ED.ty==null?undefined:r1(ED.ty),
+      video:path(vid),qvideo:ED.hasQ?path(ED.qname||quizName(vid)):undefined,setpos:cleanSetpos(ED.setpos)||undefined,qstop:ED.qstop};
+    Object.entries(upd).forEach(([k,v])=>{if(v===undefined)delete l[k];else l[k]=v});
+    EDITED.add(l);
+    msg.textContent=`Saved "${L(l.title)}". Use "Copy full data.js" to keep the change (${EDITED.size} edit${EDITED.size>1?"s":""} not in data.js yet).`;
+    cancelEdit(true);state.sel=l;renderMap();return;
+  }
+  const d={side:ED.side,type:ED.type,variant:ED.variant.trim(),title:ED.title.trim(),difficulty:ED.diff,
+    desc:(ED.descTouched?ED.desc:autoDesc()).trim(),throw:ED.throwText.trim(),
+    x:r1(ED.x),y:r1(ED.y),throwX:ED.tx==null?null:r1(ED.tx),throwY:ED.ty==null?null:r1(ED.ty),
+    video:(ED.videoTouched?ED.video:autoVideo()).trim(),qstop:ED.qstop,setpos:cleanSetpos(ED.setpos)};
+  if(ED.hasQ)d.qvideo=quizName(d.video);
+  (drafts[m.id]=drafts[m.id]||[]).push(d);saveDrafts();
+  msg.textContent=`Added "${d.title}". ${drafts[m.id].length} draft(s) for ${m.name}.`+(ED.keepSpot?" Throw spot kept: click the next landing point.":"");
+  const keep=ED.keepSpot;
+  ED.title="";ED.titleTouched=false;ED.x=ED.y=null;ED.step="land";ED.descTouched=false;ED.videoTouched=false;ED.desc="";ED.video="";
+  if(ED.pickUrl){URL.revokeObjectURL(ED.pickUrl);ED.pickUrl="";ED.pickName=""}$("#edPickInfo").textContent="";$("#edStopInfo").textContent="";
+  if(!keep){ED.keys=[];ED.throwText="";ED.tx=ED.ty=null;ED.setpos="";ED.variantTouched=false;$("#edSetpos").value=""}
+  $("#edTitle").value="";edPreview(false);edSync();editorOverlay();$("#edTitle").focus();
+}
+
+function edCopy(){
+  const out=$("#edOut"),msg=$("#edMsg");
+  if(!out.value){msg.textContent="Nothing to copy yet.";return}
+  const done=()=>{msg.textContent=`Copied ${out.value.split("\n").length} line(s). Paste them into data.js.`};
+  out.select();
+  try{navigator.clipboard.writeText(out.value).then(done,()=>{document.execCommand("copy");done()})}catch(e){try{document.execCommand("copy");done()}catch(err){msg.textContent="Select the text and press Ctrl+C."}}
+}
+
+function edSync(){
+  const m=state.map;if(!m||!$("#editorPanel").dataset.built)return;
+  const combo=ED.mode==="combo";
+  document.querySelectorAll("#editorPanel .ed-mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===ED.mode));
+  $("#editorPanel").classList.toggle("combo-mode",combo);
+  document.body.classList.toggle("combo-edit",combo);
+  $("#edLand").textContent=combo?`Landing points (${ED.pts.length})`:`Landing ${ED.x!=null?"✓":""}`;
+  $("#edThrow").textContent=`Throw ${ED.tx!=null?"✓":""}`;
+  pruneDrafts();
+  $("#edEditing").classList.toggle("hide",!ED.editing);
+  if(ED.editing)$("#edEditTitle").textContent=`${L(ED.editing.title)} · ${sideOf(ED.editing)}${ED.editing.variant?" · "+L(ED.editing.variant):""}`;
+  $("#editorPanel").classList.toggle("editing",!!ED.editing);
+  $("#edAdd").textContent=ED.editing?"Save changes":combo?"Add combo":"Add lineup";
+  const nd=MAPS.reduce((a,mm)=>a+(drafts[mm.id]||[]).length+(drafts["combo:"+mm.id]||[]).length,0);
+  $("#edDlInfo").textContent=`${nd} draft${nd===1?"":"s"} · ${EDITED.size} edit${EDITED.size===1?"":"s"} not in data.js yet`;
+  document.querySelectorAll("#edLand,#edThrow").forEach(b=>b.setAttribute("aria-pressed",(b.id==="edLand")===(ED.step==="land")));
+  const f=v=>v==null?"–":v.toFixed(1);
+  $("#edCoords").textContent=combo
+    ?`Landing points: ${ED.pts.length}   ·   Throw x:${f(ED.tx==null?null:r1(ED.tx))} y:${f(ED.ty==null?null:r1(ED.ty))}`
+    :`Landing x:${f(ED.x==null?null:r1(ED.x))} y:${f(ED.y==null?null:r1(ED.y))}   ·   Throw x:${f(ED.tx==null?null:r1(ED.tx))} y:${f(ED.ty==null?null:r1(ED.ty))}`;
+  const pb=$("#edPts");pb.innerHTML="";
+  if(combo)ED.pts.forEach((p,i)=>{const row=document.createElement("div");row.className="ed-pt";
+    const sel=document.createElement("select");Object.entries(TYPES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=L(v.name);sel.appendChild(o)});sel.value=p.type;
+    sel.onchange=()=>{p.type=sel.value;editorOverlay()};
+    const inp=document.createElement("input");inp.type="text";inp.placeholder="Label (e.g. Jungle)";inp.value=p.label;inp.oninput=()=>{p.label=inp.value};
+    const x=document.createElement("button");x.type="button";x.textContent="×";x.title="Remove point";x.onclick=()=>{ED.pts.splice(i,1);edSync();editorOverlay()};
+    const n=document.createElement("b");n.textContent=i+1;
+    row.append(n,sel,inp,x);pb.appendChild(row)});
+  document.querySelectorAll("#edKeys button").forEach(b=>b.setAttribute("aria-pressed",ED.keys.includes(b.dataset.k)));
+  document.querySelectorAll("#edDiff button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.d)===ED.diff));
+  document.querySelectorAll("#edSide button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===ED.side));
+  const set=(id,v)=>{const el=$(id);if(el!==document.activeElement&&el.value!==String(v))el.value=v};
+  set("#edType",ED.type);set("#edVariant",ED.variant);set("#edThrowText",ED.throwText);set("#edQstop",ED.qstop);set("#edSetpos",ED.setpos);
+  if(!ED.editing){
+    if(!ED.variantTouched&&(m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]))){
+      const v=ED.tx!=null?nearestCallout(m,ED.tx,ED.ty):"";if(v||ED.tx==null){ED.variant=v;set("#edVariant",v)}}
+    if(!combo&&!ED.titleTouched){const tt=autoTitle();if(tt||ED.x==null){ED.title=tt;set("#edTitle",tt)}}
+  }
+  const hasCo=!!(m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]));
+  $("#edTitleAuto").classList.toggle("hide",!hasCo||combo||!!ED.editing||ED.titleTouched);
+  $("#edVarAuto").classList.toggle("hide",!hasCo||!!ED.editing||ED.variantTouched);
+  if(!ED.descTouched){ED.desc=autoDesc();set("#edDesc",ED.desc)}
+  if(!ED.videoTouched){ED.video=autoVideo();set("#edVideo",ED.video)}
+  {const pi=$("#edPickInfo"),mid=m.id;
+    pi.innerHTML=ED.pickUrl
+      ?`Previewing <b>${escH(ED.pickName||"")}</b>. Rename it to <b>${escH(ED.video||"…")}</b> and put it in <b>videos/${mid}/</b>.`+(ED.pickSize>25*1048576?` <span class="ed-warn">${(ED.pickSize/1048576).toFixed(0)} MB, over 25 MB.</span>`:"")
+      :ED.video?`Rename your clip to this name and put it in <b>videos/${mid}/</b>, then press <b>Load video</b>.`:"The name appears after you set the points.";
+    clearTimeout(edSync._pv);if(!ED.pickUrl&&ED.video)edSync._pv=setTimeout(()=>edPreview(true),450);}
+  $("#edHasQ").checked=ED.hasQ;$("#edQName").textContent=ED.hasQ&&ED.video?quizName(ED.video):"–";
+  const vs=new Set(["T Base","CT Spawn"]);m.lineups.forEach(l=>l.variant&&vs.add(L(l.variant)));
+  $("#edVariants").innerHTML=[...vs].map(v=>`<option value="${v.replace(/"/g,"&quot;")}">`).join("");
+  const list=drafts[draftKey(m)]||[],box=$("#edDrafts");box.innerHTML="";
+  list.forEach((d,i)=>{const row=document.createElement("div");row.className="ed-draft";
+    const sp=document.createElement("span");sp.textContent=combo?`${i+1}. ${d.title} (${sideOf(d)} combo · ${d.points.length} points)`:`${i+1}. ${d.title} (${sideOf(d)} ${d.type})`;
+    const x=document.createElement("button");x.type="button";x.textContent="×";x.title="Remove";
+    x.onclick=()=>{list.splice(i,1);saveDrafts();edSync();editorOverlay()};
+    row.append(sp,x);box.appendChild(row)});
+  const noCombos=typeof COMBOS==="undefined";
+  if(combo){
+    const lines=list.map(d=>comboLine(m,d)).join("\n");
+    $("#edOut").value=list.length&&noCombos?`const COMBOS = [\n${lines}\n];`:lines;
+    $("#edOutLabel").textContent=noCombos?"COMBOS block for data.js":"data.js combo lines";
+    $("#edHelp").innerHTML=noCombos
+      ?"data.js has no <b>COMBOS</b> list yet: paste the whole copied block at the very end of data.js (after the last <b>];</b>)."
+      :"Paste the copied lines inside <b>const COMBOS = [ ... ];</b> at the end of data.js, right after the last combo.";
+  }else{
+    $("#edOut").value=list.map(d=>draftLine(m,d)).join("\n");
+    $("#edOutLabel").textContent="data.js lines for this map";
+    $("#edHelp").innerHTML="Paste the copied lines inside this map's <b>lineups:[ ... ]</b> list in data.js, right after the last lineup. Drafts stay saved in this browser until you clear them.";
+  }
+}
+
+function editorOverlay(){
+  const radar=$("#radar");
+  radar.querySelectorAll(".pin.draft,.pin.pending,.ed-links").forEach(n=>n.remove());
+  if(!S.editor||!state.map||$("#mapView").classList.contains("hide"))return;
+  const mk=(x,y,type,cls,side)=>{const p=document.createElement("div");p.className="pin "+cls;p.style.cssText=`left:${x}%;top:${y}%;--pc:${TYPES[type].color}`;p.innerHTML=icon(type,side);radar.appendChild(p)};
+  if(ED.mode==="combo"){
+    (drafts["combo:"+state.map.id]||[]).forEach(d=>d.points.forEach(p=>mk(p.x,p.y,p.type,"draft",sideOf(d))));
+    if(ED.tx!=null){
+      const ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");
+      sv.setAttribute("class","links ed-links");sv.setAttribute("viewBox","0 0 100 100");sv.setAttribute("preserveAspectRatio","none");
+      const ct=ED.side==="CT"?" ct":"";
+      ED.pts.forEach(p=>{const ln=document.createElementNS(ns,"line");ln.setAttribute("class","route-line"+ct);
+        ln.setAttribute("x1",ED.tx);ln.setAttribute("y1",ED.ty);ln.setAttribute("x2",p.x);ln.setAttribute("y2",p.y);sv.appendChild(ln)});
+      const c=document.createElementNS(ns,"circle");c.setAttribute("class","throw-marker"+ct);c.setAttribute("cx",ED.tx);c.setAttribute("cy",ED.ty);c.setAttribute("r","1.25");sv.appendChild(c);
+      radar.appendChild(sv);
+    }
+    ED.pts.forEach(p=>mk(p.x,p.y,p.type,"pending",ED.side));
+    return;
+  }
+  (drafts[state.map.id]||[]).forEach(d=>mk(d.x,d.y,d.type,"draft",sideOf(d)));
+  if(ED.tx!=null||(ED.x!=null&&ED.tx!=null)){
+    const ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");
+    sv.setAttribute("class","links ed-links");sv.setAttribute("viewBox","0 0 100 100");sv.setAttribute("preserveAspectRatio","none");
+    if(ED.x!=null){const ln=document.createElementNS(ns,"line");ln.setAttribute("class","route-line"+(ED.side==="CT"?" ct":""));
+      ln.setAttribute("x1",ED.tx);ln.setAttribute("y1",ED.ty);ln.setAttribute("x2",ED.x);ln.setAttribute("y2",ED.y);sv.appendChild(ln)}
+    const c=document.createElementNS(ns,"circle");c.setAttribute("class","throw-marker"+(ED.side==="CT"?" ct":""));
+    c.setAttribute("cx",ED.tx);c.setAttribute("cy",ED.ty);c.setAttribute("r","1.25");sv.appendChild(c);
+    radar.appendChild(sv);
+  }
+  if(ED.x!=null)mk(ED.x,ED.y,ED.type,"pending",ED.side);
+}
+
+function editorRefresh(){
+  document.body.classList.toggle("editor-on",!!S.editor);
+  const panel=$("#editorPanel");
+  const on=!!S.editor&&!!state.map&&!$("#mapView").classList.contains("hide");
+  panel.classList.toggle("hide",!on);
+  if(!on){document.body.classList.remove("combo-edit");editorOverlay();return}
+  if(!panel.dataset.built)buildEditor();
+  if(ED.mapId!==state.map.id){ED.mapId=state.map.id;ED.editing=null;ED.x=ED.y=ED.tx=ED.ty=null;ED.pts=[];ED.step="land"}
+  edSync();editorOverlay();
+}
+
+$("#radar").addEventListener("click",e=>{
+  if(!S.editor||!state.map||!$("#editorPanel").dataset.built)return;
+  if(!e.shiftKey&&e.target.closest(".pin:not(.draft):not(.pending),.tpin"))return;
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  if(x<0||x>100||y<0||y>100)return;
+  if(ED.mode==="combo"){if(ED.step==="land")ED.pts.push({type:ED.type,x,y,label:""});else{ED.tx=x;ED.ty=y}}
+  else if(ED.step==="land"){ED.x=x;ED.y=y;ED.step="throw"}else{ED.tx=x;ED.ty=y}
+  edSync();editorOverlay();
+});
+/* Sağ tık: mevcut bir yıldızın/atış noktasının TAM aynı konumuna yeni lineup noktası koy */
+$("#radar").addEventListener("contextmenu",e=>{
+  if(!S.editor||!state.map||!$("#editorPanel").dataset.built)return;
+  const pin=e.target.closest(".pin:not(.draft):not(.pending),.tpin");if(!pin||!pin._src)return;
+  e.preventDefault();e.stopPropagation();
+  if(ED.editing)cancelEdit();
+  const src=pin._src,isThrow=pin.classList.contains("tpin");
+  let x,y;
+  if(isThrow){x=+src.throwX;y=+src.throwY}
+  else{x=+src.x;y=+src.y;
+    if(ED.mode!=="combo"&&src.type&&!src.points){ED.type=src.type;if(src.side)ED.side=src.side}}
+  if(!Number.isFinite(x)||!Number.isFinite(y))return;
+  const msg=$("#edMsg");
+  if(ED.mode==="combo"){if(isThrow){ED.tx=x;ED.ty=y}else ED.pts.push({type:ED.type,x,y,label:""})}
+  else if(isThrow){ED.tx=x;ED.ty=y;if(msg)msg.textContent="Throw point set to the same spot as the existing lineup."}
+  else{ED.x=x;ED.y=y;ED.step="throw";if(msg)msg.textContent="Landing point set on the existing star. Now click the throw point.";}
+  edSync();editorOverlay();
+});
+$("#editorToggle").onchange=e=>{S.editor=e.target.checked;save();editorRefresh()};
+
+
+/* ============ EDIT EXISTING + DOWNLOAD data.js ============ */
+const EDITED=new Set();
+addEventListener("beforeunload",e=>{if(EDITED.size){e.preventDefault();e.returnValue=""}});
+const stripVid=(m,v)=>String(v||"").startsWith("videos/"+m.id+"/")?String(v).slice(("videos/"+m.id+"/").length):String(v||"");
+function startEdit(l){
+  const m=state.map;state.sel=l;state.ganchor=null;
+  Object.assign(ED,{editing:l,mode:"lineup",pts:[],side:sideOf(l),type:l.type,variant:L(l.variant||""),title:L(l.title),diff:Math.max(1,Math.min(5,Math.round(Number(l.difficulty)||1))),
+    desc:L(l.desc||""),descTouched:true,throwText:L(l.throw||""),keys:L(l.throw||"").split("+").map(x=>x.trim()).filter(k=>THROW_KEYS.includes(k)),
+    x:Number(l.x),y:Number(l.y),tx:l.throwX==null?null:Number(l.throwX),ty:l.throwY==null?null:Number(l.throwY),step:"land",
+    video:stripVid(m,l.video),videoTouched:true,qstop:Number(l.qstop)||4,hasQ:!!l.qvideo,qname:l.qvideo?stripVid(m,l.qvideo):"",setpos:l.setpos||"",titleTouched:true,variantTouched:true});
+  ["#edTitle","#edSetpos","#edDesc","#edVideo","#edThrowText","#edVariant"].forEach(id=>{const el=$(id);if(el)el.value=""});
+  $("#edMsg").textContent="Change what you need (click the radar to move the landing / throw point), then Save changes.";
+  edSync();editorOverlay();
+  const set=(id,v)=>{const el=$(id);if(el)el.value=v};
+  set("#edTitle",ED.title);set("#edSetpos",ED.setpos);set("#edDesc",ED.desc);set("#edVideo",ED.video);set("#edThrowText",ED.throwText);set("#edVariant",ED.variant);
+  edPreview(true);
+}
+/* Editördeki video önizlemesi: seçilen dosya ya da videos/<harita>/ içindeki dosya. Quiz stop buradan ayarlanır. */
+function edPreview(on,force){
+  const box=$("#edVprev"),v=$("#edPrev"),btn=$("#edSetStop");if(!box||!v)return;
+  const m=state.map,name=(ED.video||"").trim();
+  const src=ED.pickUrl||(name?(name.includes("/")?name:"videos/"+(m?m.id:"")+"/"+name):"");
+  const off=()=>{box.classList.add("hide");if(btn)btn.disabled=true};
+  if(!on||!src){v.removeAttribute("src");delete v.dataset.src;v.load();off();return}
+  if(!force&&v.dataset.src===src)return;
+  v.dataset.src=src;v.src=src;v.playbackRate=1;
+  v.onloadedmetadata=()=>{box.classList.remove("hide");if(btn)btn.disabled=false};
+  v.onerror=()=>{off();if(force&&!ED.pickUrl){const si=$("#edStopInfo");if(si)si.textContent="Video not found in the folder yet."}};
+}
+function cancelEdit(keepMsg){
+  Object.assign(ED,{editing:null,qname:"",title:"",keys:[],throwText:"",x:null,y:null,tx:null,ty:null,step:"land",descTouched:false,videoTouched:false,desc:"",video:"",setpos:"",hasQ:false,titleTouched:false,variantTouched:false});
+  if(ED.pickUrl){URL.revokeObjectURL(ED.pickUrl);ED.pickUrl="";ED.pickName=""}
+  ["#edTitle","#edSetpos","#edDesc","#edVideo","#edThrowText"].forEach(id=>{const el=$(id);if(el)el.value=""});
+  const pi=$("#edPickInfo");if(pi)pi.textContent="";edPreview(false);
+  if(!keepMsg)$("#edMsg").textContent="";
+  edSync();editorOverlay();
+}
+/* Taslaklar data.js'e girdiyse listeden otomatik düşer */
+function pruneDrafts(){
+  let changed=false;
+  MAPS.forEach(m=>{
+    const d=drafts[m.id];if(d&&d.length){const keep=d.filter(x=>!m.lineups.some(l=>L(l.title)===x.title&&Math.abs(l.x-x.x)<.05&&Math.abs(l.y-x.y)<.05));if(keep.length!==d.length){drafts[m.id]=keep;changed=true}}
+    const c=drafts["combo:"+m.id];if(c&&c.length&&typeof COMBOS!=="undefined"){const keep=c.filter(x=>!COMBOS.some(k=>k.map===m.id&&L(k.title)===x.title));if(keep.length!==c.length){drafts["combo:"+m.id]=keep;changed=true}}
+  });
+  if(changed)saveDrafts();
+}
+const isIdent=k=>/^[A-Za-z_$][\w$]*$/.test(k);
+function jsLit(v){
+  if(Array.isArray(v))return "["+v.map(jsLit).join(", ")+"]";
+  if(v&&typeof v==="object")return "{"+Object.entries(v).filter(([,x])=>x!==undefined&&x!==null).map(([k,x])=>(isIdent(k)?k:JSON.stringify(k))+":"+jsLit(x)).join(", ")+"}";
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  return JSON.stringify(v);
+}
+function draftObj(m,d){
+  const o={};if(d.side==="CT")o.side="CT";o.type=d.type;if(d.variant)o.variant=d.variant;o.title=d.title;o.difficulty=d.difficulty;
+  if(d.desc)o.desc=d.desc;if(d.throw)o.throw=d.throw;o.x=d.x;o.y=d.y;if(d.throwX!=null){o.throwX=d.throwX;o.throwY=d.throwY}
+  o.video="videos/"+m.id+"/"+d.video;if(d.qvideo)o.qvideo="videos/"+m.id+"/"+d.qvideo;if(d.setpos)o.setpos=d.setpos;o.qstop=d.qstop;return o;
+}
+function comboObj(m,d){
+  const o={map:m.id};if(d.side==="CT")o.side="CT";o.title=d.title;o.difficulty=d.difficulty;if(d.desc)o.desc=d.desc;if(d.throw)o.throw=d.throw;
+  if(d.throwX!=null){o.throwX=d.throwX;o.throwY=d.throwY}o.video="videos/"+m.id+"/"+d.video;if(d.setpos)o.setpos=d.setpos;
+  o.points=d.points.map(p=>{const q={type:p.type,x:p.x,y:p.y};if(p.label)q.label=p.label;return q});return o;
+}
+const DATA_HEADER=`/* ============================================================
+   BURAYI DÜZENLE. Siteyi değiştirmek için sadece bu dosya yeter.
+   Kaydedip tarayıcıda Ctrl+F5 yap.
+   (Bu dosya sitenin editöründeki "Download data.js" ile oluşturuldu.)
+
+   Görsel yolları:
+   img/maps/mirage-bg.webp   -> kartın arka plan fotoğrafı
+   img/maps/mirage-logo.png  -> kartın ortasındaki map logosu
+   radar/mirage.png          -> kuşbakışı radar görseli
+   videos/mirage/xxx.mp4     -> lineup videoları
+
+   Lineup alanları:
+   side      : "CT" (yazılmazsa T)
+   type      : "smoke" | "molly" | "flash" | "he"
+   variant   : atış yeri ("T Base", "Apps" gibi)
+   title     : başlık
+   difficulty: 1-5
+   desc      : açıklama
+   throw     : "Jump + Left Click" gibi
+   x, y      : iniş noktası (0-100)
+   throwX/Y  : atış noktası (0-100)
+   video     : video dosyası
+   qvideo    : (isteğe bağlı) atış kamerası kapalı quiz videosu
+   setpos    : (isteğe bağlı) konsol komutu (getpos çıktısı)
+   qstop     : quiz'de videonun duracağı saniye
+   caption   : (isteğe bağlı) videonun altında çıkan altyazı
+   Map alanları: view:[solX,üstY,sağX,altY], callouts:[...] (isteğe bağlı)
+   spawns    : (isteğe bağlı) {ct:[x,y], t:[x,y]} -> CT/T başlangıç ikonları
+   spawnSize : (isteğe bağlı) spawn ikonu boyutu, radarın %'si (varsayılan 4.4)
+   COMBOS: dosyanın sonunda, combo listesi
+   ============================================================ */
+`;
+function buildDataJs(){
+  let out=DATA_HEADER+"\nconst TYPES = {\n"+Object.entries(TYPES).map(([k,v])=>`  ${k}: ${jsLit(v)}`).join(",\n")+"\n};\n\nconst MAPS = [\n";
+  MAPS.forEach((m,i)=>{
+    const ls=[...m.lineups,...(drafts[m.id]||[]).map(d=>draftObj(m,d))];
+    const head={};Object.entries(m).forEach(([k,v])=>{if(k!=="lineups")head[k]=v});
+    out+="  "+jsLit(head).slice(0,-1)+",\n   lineups:["+(ls.length?"\n"+ls.map(l=>"    "+jsLit(l)).join(",\n")+"\n   ":"")+"]}"+(i<MAPS.length-1?",":"")+"\n";
+  });
+  out+="];\n";
+  const cs=[...(typeof COMBOS!=="undefined"?COMBOS:[])];
+  MAPS.forEach(m=>(drafts["combo:"+m.id]||[]).forEach(d=>cs.push(comboObj(m,d))));
+  if(cs.length)out+="\nconst COMBOS = [\n"+cs.map(c=>"  "+jsLit(c)).join(",\n")+"\n];\n";
+  return out;
+}
+function copyDataJs(){
+  const txt=buildDataJs(),msg=$("#edMsg");
+  try{new Function(txt+";return [TYPES,MAPS];")()}catch(err){msg.textContent="Could not build data.js: "+err.message;return}
+  const done=()=>{EDITED.clear();msg.textContent="Full data.js copied ("+txt.split("\n").length+" lines). Open data.js in Notepad, Ctrl+A, Ctrl+V, Ctrl+S, then Ctrl+F5 here.";edSync()};
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){msg.textContent="Copy failed, use Download instead."}ta.remove()};
+  try{navigator.clipboard.writeText(txt).then(done,fallback)}catch(e){fallback()}
+}
+function downloadData(){
+  const txt=buildDataJs();
+  try{new Function(txt+";return [TYPES,MAPS];")()}catch(err){$("#edMsg").textContent="Could not build data.js: "+err.message;return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/javascript"}));a.download="data.js";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  EDITED.clear();
+  $("#edMsg").textContent="data.js downloaded. Replace the old data.js in your cs-nade folder with it (check the file name is exactly data.js), then Ctrl+F5.";
+  edSync();
+}
+
+
+/* ============ VIDEO CONTROLS + KEYBOARD ============ */
+const RATES=[.25,.5,1];
+/* Videoyu tam istenen saniyede durdurur (timeupdate'ten daha hassas) */
+function stopAt(v,sec,cond=()=>true){
+  const loop=()=>{if(!v.isConnected)return;if(!v.paused&&v.currentTime>=sec&&cond()){v.pause();v.currentTime=sec;return}if(!v.paused||v.currentTime<sec)requestAnimationFrame(loop)};
+  v.addEventListener("play",()=>requestAnimationFrame(loop));requestAnimationFrame(loop);
+}
+function curVideo(){return $("#mapView").classList.contains("hide")?null:$("#screen video")}
+function setRate(r){S.rate=r;save();const v=curVideo();if(v){v.playbackRate=r;v.defaultPlaybackRate=r}drawVbar(true)}
+function drawVbar(on){
+  const bar=$("#vbar");if(!bar)return;bar.classList.toggle("hide",!on);if(!on)return;
+  const r=S.rate||1;
+  bar.innerHTML=`<div class="vrates" role="group" aria-label="Speed">${RATES.map(x=>`<button type="button" data-r="${x}" aria-pressed="${x===r}">${x}x</button>`).join("")}</div>
+  <div class="vkeys" title="Keyboard shortcuts"><kbd>Space</kbd> play <kbd>←</kbd><kbd>→</kbd> prev/next <kbd>R</kbd> replay <kbd>S</kbd> slow <kbd>F</kbd> full</div>`;
+  bar.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>setRate(Number(b.dataset.r)));
+  /* Editör: quiz durma süresini videodan ayarla */
+  const l=state.sel;
+  if(S.editor&&l&&!l.points){
+    const q=document.createElement("div");q.className="vqstop";
+    const cur=l.qvideo?"uses quiz video":`${Number(l.qstop)||4}s`;
+    q.innerHTML=`<span>Quiz stop: <b id="qsVal">${cur}</b>${EDITED.has(l)?' <em>(not saved yet)</em>':""}</span>
+      <button type="button" id="qsSet" title="Pause the video right before the nade lands, then click">⏱ Set to current time</button>
+      <button type="button" id="qsTest" title="Plays from the start and stops where the quiz will stop">▶ Test</button>`;
+    bar.appendChild(q);
+    $("#qsSet").onclick=()=>{const v=curVideo();if(!v)return;
+      l.qstop=Math.max(.5,Math.round(v.currentTime*10)/10);EDITED.add(l);
+      if(ED.editing===l){ED.qstop=l.qstop;const qi=$("#edQstop");if(qi)qi.value=l.qstop}
+      if(typeof edSync==="function"&&$("#editorPanel").dataset.built)edSync();drawVbar(true)};
+    $("#qsTest").onclick=()=>{const v=curVideo();if(!v)return;const stop=Number(l.qstop)||4;
+      v.currentTime=0;v.play().catch(()=>{});
+      const loop=()=>{if(v.currentTime>=stop){v.pause();v.currentTime=stop;return}if(!v.paused)requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+  }
+}
+function stepLineup(dir){
+  const sel=state.sel;
+  let list=state.visible||[];
+  if(sel&&sel.points)list=combosOf(state.map).filter(c=>state.side==="all"||sideOf(c)===state.side);
+  if(!list.length)return;
+  let i=list.indexOf(sel);
+  i=i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length;
+  state.sel=list[i];state.ganchor=null;renderMap();
+}
+document.addEventListener("keydown",e=>{
+  if($("#mapView").classList.contains("hide")||document.querySelector("dialog[open]"))return;
+  const tg=e.target,tag=(tg&&tg.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(tg&&tg.isContentEditable))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const v=curVideo(),k=e.key;
+  /* Space must never re-press the last clicked button (Save, Test, ...) */
+  if(tag==="BUTTON"&&(k===" "||k==="Spacebar")){e.preventDefault();tg.blur()}
+  if(k===" "||k==="Spacebar"){if(v){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}}
+  else if(k==="ArrowRight"){e.preventDefault();stepLineup(1)}
+  else if(k==="ArrowLeft"){e.preventDefault();stepLineup(-1)}
+  else if(k==="r"||k==="R"){if(v){v.currentTime=0;v.play().catch(()=>{})}}
+  else if(k==="s"||k==="S"){setRate((S.rate||1)===1?.5:1)}
+  else if(k==="f"||k==="F"){if(v){const box=v.parentElement;if(box&&box.querySelector(".vcap"))boxFullscreen(box);else document.fullscreenElement?document.exitFullscreen():(v.requestFullscreen&&v.requestFullscreen())}}
+  else if(k==="Escape"){if(state.sel||state.ganchor){state.sel=null;state.ganchor=null;renderMap()}}
+});
+
+
+/* ============ HOVER PREVIEW ============
+   Yıldızın / atış noktasının üstüne gelince küçük sessiz video önizlemesi. */
+const HOVER_OK=matchMedia("(hover:hover)").matches;
+let hpTimer=null,hpEl=null,hpFor=null;
+function hpBox(){
+  if(hpEl&&hpEl.isConnected)return hpEl;
+  hpEl=document.createElement("div");hpEl.className="hprev hide";
+  hpEl.innerHTML=`<div class="hp-media"><video muted loop playsinline></video><span class="hp-miss">No video</span></div><div class="hp-txt"><b></b><span></span></div><div class="hp-list"></div>`;
+  const v=hpEl.querySelector("video");v.onerror=()=>hpEl.classList.add("novid");v.onloadeddata=()=>hpEl.classList.remove("novid");
+  $("#radarFrame").appendChild(hpEl);return hpEl;
+}
+function hpHide(){clearTimeout(hpTimer);hpFor=null;if(hpEl){hpEl.classList.add("hide");const v=hpEl.querySelector("video");v.pause()}}
+function hpShow(el){
+  const src=el._src;if(!src)return;
+  let item=src,list=null;
+  if(src.members){if(src.members.length===1)item=src.members[0];else{item=null;list=src.members}}
+  if(item&&item===state.sel)return;
+  const box=hpBox(),v=box.querySelector("video");
+  box.classList.toggle("is-list",!!list);
+  if(list){
+    box.querySelector(".hp-list").innerHTML=`<b>${list.length} ${t("lineupsHere")}</b>`+list.map(l=>`<div>${L(l.title)}<span>${L(l.variant||"")}${l.throw?" · "+L(l.throw):""}</span></div>`).join("");
+    v.pause();
+  }else{
+    box.querySelector(".hp-txt b").textContent=L(item.title);
+    box.querySelector(".hp-txt span").textContent=sub(item)+(item.throw?" · "+L(item.throw):"");
+    if(item.video&&v.dataset.src!==item.video){box.classList.remove("novid");v.dataset.src=item.video;v.src=item.video}
+    if(!item.video)box.classList.add("novid");
+    v.currentTime=0;v.play().catch(()=>{});
+  }
+  box.classList.remove("hide");
+  const fr=$("#radarFrame").getBoundingClientRect(),r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;
+  let x=r.right-fr.left+10,y=r.top-fr.top+r.height/2-bh/2;
+  if(x+bw>fr.width-8)x=r.left-fr.left-bw-10;
+  y=Math.max(8,Math.min(fr.height-bh-8,y));x=Math.max(8,x);
+  box.style.left=x+"px";box.style.top=y+"px";
+}
+$("#radar").addEventListener("mouseover",e=>{
+  if(!HOVER_OK)return;
+  const el=e.target.closest(".pin:not(.draft):not(.pending),.tpin");
+  if(!el||el===hpFor)return;
+  hpFor=el;clearTimeout(hpTimer);hpTimer=setTimeout(()=>{if(hpFor===el)hpShow(el)},220);
+});
+$("#radar").addEventListener("mouseout",e=>{
+  const el=e.target.closest(".pin,.tpin");if(!el)return;
+  if(e.relatedTarget&&el.contains(e.relatedTarget))return;
+  hpHide();
+});
+$("#radar").addEventListener("mousedown",hpHide);
+
+const _renderMap=renderMap;
+/* Üst üste binen yıldızlar / atış noktaları yarı şeffaf olur, üstüne gelince tam görünür */
+function markOverlaps(){
+  [".pin:not(.draft):not(.pending)",".tpin"].forEach(sel=>{
+    const els=[...document.querySelectorAll("#radar "+sel)].filter(e=>e.offsetParent!==null);
+    const rs=els.map(e=>e.getBoundingClientRect());
+    els.forEach(e=>e.classList.remove("overlap"));
+    for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){
+      const a=rs[i],b=rs[j],d=Math.hypot((a.left+a.width/2)-(b.left+b.width/2),(a.top+a.height/2)-(b.top+b.height/2));
+      if(d<Math.min(a.width,b.width)*.6){els[i].classList.add("overlap");els[j].classList.add("overlap")}
+    }
+  });
+}
+renderMap=function(){hpHide();_renderMap();editorRefresh();drawCallouts();drawSpawns();markOverlaps()};
+addEventListener("resize",()=>setTimeout(markOverlaps,0));
+const _sync=sync;
+sync=function(){_sync();$("#editorToggle").checked=!!S.editor;editorRefresh()};
+
+
+/* ============ RADAR FIT ============
+   Radar kutusu her mapin kendi şekline göre boyutlanır, harita kenarlara kadar büyür.
+   VIEW: radar görselinde haritanın kapladığı alan [solX, üstY, sağX, altY] (yüzde).
+   data.js'te bir mape view:[3,10,97,90] yazarak bunu değiştirebilirsin.
+   Lineup koordinatları değişmez: hepsi radar görselinin tamamına göre (0-100) kalır. */
+const RADAR_VIEWS={
+  mirage:[2.8,9.8,97.2,90.2],
+  dust2:[5.9,2.4,94.2,97.7],
+  nuke:[6.2,27.3,97.6,75.2],
+  inferno:[2.8,2.0,99.0,97.7],
+  ancient:[12.7,6.9,87.6,93.3],
+  anubis:[14.9,2.7,86.4,96.2],
+  cache:[3.1,16.1,94.4,83.9],
+  cobblestone:[3.0,0.0,92.4,96.6]
+};
+const RADAR_MAX_W=.55;   /* masaüstünde radarın kaplayabileceği en fazla genişlik (satırın oranı) */
+const RADAR_PAD=.025;    /* haritanın etrafında bırakılan boşluk */
+function fitRadar(){
+  const frame=$("#radarFrame"),stage=$("#radar");
+  if(!frame||!state.map||$("#mapView").classList.contains("hide"))return;
+  const v=state.map.view||RADAR_VIEWS[state.map.id]||[0,0,100,100];
+  const x0=v[0]/100,y0=v[1]/100,fw=(v[2]-v[0])/100,fh=(v[3]-v[1])/100;
+  const cw=fw*(1+2*RADAR_PAD),ch=fh*(1+2*RADAR_PAD);
+  const layout=frame.parentElement,lr=layout.getBoundingClientRect();
+  const desktop=matchMedia("(min-width:981px)").matches;
+  const aw=desktop?(lr.width-40)*RADAR_MAX_W:lr.width;
+  const ah=desktop?layout.clientHeight:Infinity;
+  if(!(aw>0))return;
+  const S=Math.min(aw/cw,ah/ch);
+  frame.classList.add("fitted");
+  frame.style.width=Math.round(S*cw)+"px";frame.style.height=Math.round(S*ch)+"px";
+  stage.style.width=stage.style.height=S+"px";
+  stage.style.left=(-(x0-fw*RADAR_PAD)*S)+"px";stage.style.top=(-(y0-fh*RADAR_PAD)*S)+"px";
+  stage.style.setProperty("--pk",(1.21*Math.max(1,Math.min(1.3,S/850))).toFixed(3));
+  stage.style.setProperty("--cs",(S/1000).toFixed(3));
+}
+addEventListener("resize",fitRadar);
+
+document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG"||(e.target.closest&&e.target.closest(".radar,.card")))e.preventDefault()});
+
+
+/* ============ FUZZY SEARCH ============
+   Küçük yazım hatalarını tolere eder: "conector", "jungel", "topmid" gibi. */
+const normTxt=v=>String(v||"").toLowerCase().replace(/ı/g,"i").normalize("NFKD").replace(/[\u0300-\u036f]/g,"");
+function lev(a,b){
+  /* Optimal string alignment: ekleme, silme, değiştirme ve yan yana iki harfin yer değiştirmesi = 1 hata */
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let p2=null,p1=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];
+    for(let j=1;j<=n;j++){let v=Math.min(p1[j]+1,c[j-1]+1,p1[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v}
+    p2=p1;p1=c}
+  return p1[n];
+}
+function fuzzyHit(hay,q){
+  const H=normTxt(hay),Q=normTxt(q).trim();if(!Q)return true;
+  if(H.includes(Q))return true;
+  const flatH=H.replace(/[^a-z0-9]/g,""),flatQ=Q.replace(/[^a-z0-9]/g,"");
+  if(flatQ&&flatH.includes(flatQ))return true;
+  const words=H.split(/[^a-z0-9]+/).filter(Boolean);
+  return Q.split(/[^a-z0-9]+/).filter(Boolean).every(w=>{
+    const tol=w.length<=3?0:w.length<=6?1:2;
+    return words.some(h=>h.includes(w)||lev(w,h)<=tol||(h.length>w.length&&lev(w,h.slice(0,w.length))<=tol));
+  });
+}
+
+/* Arama sadece başlıkta yapılır.
+   3 = başlık birebir aynı, 2 = her kelime başlıktaki bir kelimenin başı/tamamı, 1 = küçük yazım hatasıyla eşleşme.
+   Sadece en yüksek puanı alanlar gösterilir: "CT Smoke" yazınca sadece başlığı CT Smoke olan çıkar. */
+function titleScore(title,q){
+  const T=normTxt(title).replace(/[^a-z0-9]+/g," ").trim(),Q=normTxt(q).replace(/[^a-z0-9]+/g," ").trim();
+  if(!Q)return 1;
+  if(T===Q)return 3;
+  const tw=T.split(" "),qw=Q.split(" ");
+  if(qw.every(w=>tw.some(h=>h.startsWith(w)))||T.replace(/ /g,"").includes(Q.replace(/ /g,"")))return 2;
+  const ok=qw.every(w=>{const tol=w.length<=3?0:w.length<=6?1:2;
+    return tw.some(h=>lev(w,h)<=tol||(h.length>w.length&&lev(w,h.slice(0,w.length))<=tol))});
+  return ok?1:0;
+}
+
+/* ============ CALLOUTS ============
+   Radarın sağ altındaki düğmeyle açılır. Koordinatlar radar görselinin tamamına göre (0-100).
+   [yazı, x, y, boyut (xs/s/m/l/xl), açı] — data.js'te bir mape callouts:[...] yazarak değiştirebilirsin. */
+const CALLOUTS={
+  mirage:[
+    ["Van", 12.0, 14.6, "l", 0],
+    ["Plat", 18.1, 13.1, "s", 0],
+    ["B Apartments", 30.6, 13.1, "m", 0],
+    ["House / T Apts", 66.2, 11.6, "s", 0],
+    ["TV", 74.4, 10.4, "xs", 0],
+    ["Apts Ramp", 81.9, 15.9, "s", 0],
+    ["Jail", 4.6, 18.5, "s", 0],
+    ["Bench", 6.8, 23.4, "s", -90],
+    ["Back Alley", 47.5, 17.3, "m", 0],
+    ["Kitchen", 38.9, 20.4, "s", 0],
+    ["Arches", 28.3, 21.8, "m", -90],
+    ["B Short", 39.9, 25.3, "m", 0],
+    ["Side Alley", 71.1, 27.2, "s", 0],
+    ["Cubby", 68.3, 24.3, "xs", 0],
+    ["Default", 17.6, 20.4, "xs", 0],
+    ["Boost", 20.1, 21.2, "xs", 0],
+    ["Safe", 14.6, 27.9, "xs", 0],
+    ["Empty", 13.7, 29.9, "s", 0],
+    ["Bin / Garbage", 9.7, 32.8, "xs", 0],
+    ["E Box", 27.4, 35.3, "s", 0],
+    ["Ladder Room", 37.6, 33.5, "xs", -90],
+    ["Underpass", 40.9, 33.3, "m", -90],
+    ["Door", 10.8, 36.9, "s", 0],
+    ["Window", 20.0, 37.5, "s", 0],
+    ["Vent", 37.1, 39.3, "s", 0],
+    ["Catwalk", 51.8, 39.7, "l", 0],
+    ["Top Mid", 70.2, 40.3, "l", 32],
+    ["Mid", 53.0, 45.6, "xl", 0],
+    ["Market", 16.5, 42.9, "l", 0],
+    ["Checkout", 26.0, 42.4, "xs", 0],
+    ["Sneaky", 11.4, 45.9, "xs", 0],
+    ["Shelf", 14.6, 45.9, "xs", 0],
+    ["Sniper Nest / Window", 37.3, 44.8, "xs", -90],
+    ["Bench", 44.4, 47.7, "s", 0],
+    ["Cart / Mid boxes", 70.8, 45.6, "xs", 0],
+    ["Chair", 56.7, 50.3, "s", 0],
+    ["2nd Chair", 69.0, 51.1, "xs", 0],
+    ["Connector", 48.6, 53.9, "m", 0],
+    ["Rat Hole", 33.4, 52.3, "s", 0],
+    ["Flower", 25.4, 55.7, "xs", -90],
+    ["Jungle", 38.3, 61.8, "m", 0],
+    ["Stairs", 52.2, 63.7, "s", -90],
+    ["Sandwich", 56.5, 65.3, "xs", 0],
+    ["Tetris", 61.6, 63.0, "s", 0],
+    ["Apex", 66.9, 69.0, "xs", 0],
+    ["Ramp / Main", 73.6, 67.3, "m", 0],
+    ["TRoof", 81.9, 64.5, "s", -90],
+    ["Bench", 45.7, 71.5, "s", -90],
+    ["Triple", 49.6, 77.1, "m", 0],
+    ["Default", 57.5, 77.7, "m", 0],
+    ["Ninja", 53.5, 83.1, "xs", 0],
+    ["Balcony", 64.9, 75.9, "s", 0],
+    ["Palace Pillars", 77.4, 78.0, "s", 0],
+    ["Palace", 68.0, 82.9, "l", 0],
+    ["Fire Box", 58.6, 83.5, "m", 0],
+    ["CT", 33.4, 83.0, "l", 0],
+    ["Trash / Boost", 39.6, 81.7, "xs", 0],
+    ["Ticket Booth", 42.1, 87.3, "s", 0],
+    /* görünmez: sadece editörün otomatik variant/başlık önerisi için */
+    ["T Base", 92.0, 40.0, "s", 0, true],
+    ["CT Spawn", 18.0, 74.0, "s", 0, true]
+  ],
+  dust2:[
+    ["Back\nPlat", 10.0, 4.8, 13, 0],
+    ["B Plat", 12.4, 14.1, 21, 0],
+    ["Back Site", 19.4, 9.8, 10.5, 0],
+    ["Window", 25.9, 13.6, 13, 0],
+    ["Double\nStack", 19.2, 16.3, 10.5, 0],
+    ["Default", 24.0, 16.0, 10.5, 0],
+    ["Scaffolding", 31.0, 13.6, 10.5, -90],
+    ["Big\nBox", 15.2, 20.1, 10.5, 0],
+    ["B Doors", 25.9, 23.6, 13, 0],
+    ["Outside\nB Boxes", 30.3, 26.0, 10.5, 0],
+    ["Fence", 7.5, 24.0, 13, -90],
+    ["Close", 8.6, 32.0, 10.5, 0],
+    ["Boost", 14.9, 31.9, 10.5, 0],
+    ["B Car", 19.8, 31.1, 13, -30],
+    ["Closet", 18.4, 36.2, 10.5, 0],
+    ["CT Mid", 39.1, 22.6, 21, 0],
+    ["Close\nMid Doors", 48.1, 33.3, 10.5, 0],
+    ["Mid Doors", 45.4, 36.4, 13, 0],
+    ["Lower Tunnels", 36.8, 40.5, 17, 0],
+    ["Xbox", 47.8, 40.6, 13, 0],
+    ["A Short", 57.7, 40.3, 21, 0],
+    ["A Short", 62.4, 27.9, 21, -90],
+    ["Stairs", 61.5, 35.2, 13, 0],
+    ["Catwalk", 50.6, 47.5, 17, -90],
+    ["Mid", 45.7, 49.9, 30, 0],
+    ["Upper Tunnels", 17.1, 46.4, 21, 0],
+    ["Outside\nTunnels", 18.4, 63.3, 21, 0],
+    ["T Ramp", 12.3, 80.0, 21, -90],
+    ["T Plat /\nSoccer", 24.7, 80.0, 17, 0],
+    ["Suicide", 44.7, 74.3, 21, -90],
+    ["Right\nSide Mid", 40.3, 62.5, 13, 0],
+    ["Barrels\n/ Palm", 49.8, 59.3, 10.5, 0],
+    ["Top Mid", 52.6, 63.1, 21, 0],
+    ["Long\nDoors", 68.4, 61.5, 17, 0],
+    ["Outside\nLong", 67.4, 68.3, 17, 0],
+    ["Side\nPit", 77.7, 61.3, 17, 0],
+    ["Pit", 85.2, 60.3, 30, 0],
+    ["Pit\nPlat", 91.2, 59.4, 13, 0],
+    ["Blue", 71.8, 46.5, 17, 0],
+    ["Long\nCorner", 82.1, 45.6, 13, 0],
+    ["A\nLong", 85.2, 34.8, 30, 0],
+    ["A Car", 91.0, 27.6, 13, 65],
+    ["Cross", 80.7, 24.5, 13, 0],
+    ["A\nRamp", 86.0, 16.4, 17, 0],
+    ["Default", 80.7, 15.8, 10.5, 0],
+    ["Elevator", 74.3, 20.3, 10.5, 0],
+    ["Boost", 68.1, 20.6, 13, 0],
+    ["A Plat", 70.7, 15.4, 21, 0],
+    ["Ninja", 65.7, 11.8, 10.5, 0],
+    ["Barrels", 83.1, 9.4, 13, 0],
+    ["Goose", 78.7, 6.0, 13, 0],
+    ["T Spawn", 38.3, 89.1, 13, 0, true],
+    ["CT Spawn", 60.4, 19.4, 13, 0, true]
+  ]
+};
+const CO_SIZE={xs:9,s:11.5,m:14.5,l:18,xl:30};
+/* ===== CT / T spawn badges (map field spawns:{ct:[x,y], t:[x,y]}) ===== */
+const SPAWN_SVG={
+ ct:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#17324a" stroke="#8cc0e8" stroke-width="2.2"/><path d="M20 8l9 4v7c0 6-4 10.5-9 13-5-2.5-9-7-9-13v-7z" fill="none" stroke="#bfe0ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M15.5 21.5l4.5-4.5 4.5 4.5M15.5 26l4.5-4.5 4.5 4.5" fill="none" stroke="#bfe0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ t:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#3f321a" stroke="#d9b45c" stroke-width="2.2"/><path d="M20 8.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#ecc96c"/><path d="M12 31l8-6 8 6M13.5 26.5l3 2.5M26.5 26.5l-3 2.5" fill="none" stroke="#ecc96c" stroke-width="2" stroke-linecap="round"/></svg>`};
+function drawSpawns(){
+  const stage=$("#radar");if(!stage)return;
+  stage.querySelectorAll(".spawns").forEach(n=>n.remove());
+  const sp=state.map&&state.map.spawns;if(!sp)return;
+  const box=document.createElement("div");box.className="spawns";
+  ["ct","t"].forEach(k=>{const p=sp[k];if(!p)return;const d=document.createElement("div");d.className="spawn spawn-"+k;d.title=k.toUpperCase()+" Spawn";
+    d.style.left=p[0]+"%";d.style.top=p[1]+"%";if(state.map.spawnSize)d.style.width=state.map.spawnSize+"%";
+    const im=new Image();im.alt="";im.draggable=false;im.src=k==="ct"?"icons/Ct_logo.png":"icons/T_logo.png";im.onerror=()=>{d.innerHTML=SPAWN_SVG[k]};d.appendChild(im);box.appendChild(d)});
+  stage.insertBefore(box,stage.children[1]||null);
+}
+function drawCallouts(){
+  const stage=$("#radar"),frame=$("#radarFrame");
+  stage.querySelectorAll(".callouts").forEach(n=>n.remove());
+  let btn=$("#coBtn");
+  const list=state.map&&(state.map.callouts||CALLOUTS[state.map.id]);
+  if(!list||!list.length){if(btn)btn.remove();stage.classList.remove("co-on");return}
+  if(!btn){btn=document.createElement("button");btn.id="coBtn";btn.type="button";btn.className="co-btn";
+    btn.onclick=e=>{e.stopPropagation();S.callouts=!S.callouts;save();drawCallouts()};frame.appendChild(btn)}
+  btn.textContent=S.callouts?"Hide callouts":"Show callouts";btn.setAttribute("aria-pressed",!!S.callouts);
+  stage.classList.toggle("co-on",!!S.callouts);
+  if(!S.callouts)return;
+  const box=document.createElement("div");box.className="callouts";
+  list.forEach(([txt,x,y,sz,rot,hidden])=>{if(hidden)return;const sp=document.createElement("span");sp.textContent=txt;
+    sp.style.cssText=`left:${x}%;top:${y}%;font-size:calc(${typeof sz==="number"?sz:(CO_SIZE[sz]||CO_SIZE.s)}px * var(--cs,1));transform:translate(-50%,-50%) rotate(${rot||0}deg)`;
+    box.appendChild(sp)});
+  stage.insertBefore(box,stage.children[1]||null);
+}
+
+sync();
+</script>
+</body>
+</html>
