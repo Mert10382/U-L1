@@ -1789,9 +1789,14 @@ function renderHome(){
   });
 }
 
+/* radars are fetched in the background on start, so opening a map shows the real radar at once */
+const RADAR_CACHE={};
+function preRadar(m){if(m&&m.radar&&!RADAR_CACHE[m.radar]){const i=new Image();i.decoding="async";i.src=m.radar;RADAR_CACHE[m.radar]=i}return m&&RADAR_CACHE[m.radar]}
+addEventListener("load",()=>setTimeout(()=>MAPS.forEach(preRadar),200));
 function drawRadar(m=state.map,r=$("#radar")){
-  r.innerHTML=`<div>${placeholder(m.id)}</div>`;
-  const box=r.firstChild;
+  r.innerHTML=`<div></div>`;
+  const box=r.firstChild,c=preRadar(m);
+  if(c&&c.complete&&c.naturalWidth){const i=c.cloneNode();i.alt=m.name;i.draggable=false;i.style.cssText="width:100%;height:100%;object-fit:contain;display:block";box.appendChild(i);return}
   loadImg(m.radar,i=>{if(r.firstChild!==box)return;i.alt=m.name;i.draggable=false;i.style.cssText="width:100%;height:100%;object-fit:contain;display:block";box.innerHTML="";box.appendChild(i)},
     ()=>{if(r.firstChild!==box)return;const n=document.createElement("div");n.className="note";n.textContent=t("noRadar")+m.radar;r.appendChild(n)});
 }
