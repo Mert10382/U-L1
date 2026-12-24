@@ -70,7 +70,7 @@ function score(title,q){
 }
 
 /* ================= state + routing ================= */
-const st={view:"",hero:MAPS[0],map:null,side:"T",type:"smoke",sel:null,grp:null,toLearn:false};
+const st={view:"",hero:MAPS[0],map:null,side:"all",type:"smoke",sel:null,grp:null,toLearn:false};
 const homeStage=new Stage($("#homeStage"),"hero"),mapStage=new Stage($("#mapStage"),"top");
 const narrow=()=>innerWidth<=900;
 homeStage.frame=S3=>{
@@ -191,12 +191,11 @@ async function drawHero(m){
 async function openMap(m,idx){
   const same=st.map===m&&st.view==="map";st.map=m;document.title=`${m.name}, CS2 Utility Library Beta`;
   st.sel=null;st.grp=null;st.toLearn=false;
-  if(!same)mapStage.zoom=1;
+  if(!same){mapStage.zoom=1;st.side="all"}
   let l=st.want;st.want=null;
   if(!l&&idx)l=idx[0]==="c"?combosOf(m)[+idx.slice(1)]:m.lineups[+idx];
   if(l){st.sel=l;st.type=l.points?"combo":l.type;if(st.side!=="all")st.side=sideOf(l)}
   else{
-    if(!m.lineups.some(l=>st.side==="all"||sideOf(l)===st.side))st.side="T";
     st.type=st.wantType||(Object.keys(TYPES).find(t=>m.lineups.some(l=>l.type===t))||"smoke");pickFirst();
   }
   st.wantType=null;show("map");drawPanel();mtools();
@@ -213,12 +212,14 @@ function select(l){
   if(narrow())scrollTo({top:0,behavior:"smooth"});
 }
 function groupOf(l){return l&&!l.points?groups(items()).find(g=>g.m.includes(l)):null}
+/* throws, throw points and pins share the side colour: T orange, CT blue */
+const sideCol=l=>sideOf(l)==="CT"?[.30,.58,1]:[1,.52,.24];
 function fly(){
   const l=st.sel;
-  if(l&&l.points)return mapStage.play(l.points.map((p,i)=>({from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+p.x,+p.y],type:p.type,delay:i*.35})));
-  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type},
-    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true})):[])])}
-  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true}))]);
+  if(l&&l.points)return mapStage.play(l.points.map((p,i)=>({from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+p.x,+p.y],type:p.type,delay:i*.35,color:sideCol(l)})));
+  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type,color:sideCol(l)},
+    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true,color:sideCol(o)})):[])])}
+  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true,color:sideCol(o)}))]);
   mapStage.play([]);
 }
 const place=(e,x,y,z=.12)=>{const p=mapStage.at(+x,+y,z);e.style.left=p[0]+"%";e.style.top=p[1]+"%";return p};
@@ -232,7 +233,7 @@ function drawPins(){
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>${o.sel&&o.label?`<span class="lab">${esc(o.label)}</span>`:""}`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
     b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");if(o.src)hover(b,o.src);box.append(b);
   };
-  const tpin=(l,on)=>{const b=btn("tp "+(on?"on":""),"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);if(!on)hover(b,l);box.append(b)};
+  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);if(!on)hover(b,l);box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
   if(st.type==="combo"){
     if(c){c.points.forEach((p,i)=>pin({low:c.points.some((o,j)=>j<i&&Math.abs(o.x-p.x)<16&&Math.abs(o.y-p.y)<7),x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,label:L(p.label)||typeName(p.type),title:L(p.label)}));if(hasThrow(c))tpin(c,true)}
