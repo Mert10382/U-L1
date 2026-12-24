@@ -6,6 +6,23 @@
 <script>try{var _s=JSON.parse(localStorage.getItem("nadeDefteri")||"{}");if(_s.theme)document.documentElement.dataset.theme=_s.theme}catch(e){}</script>
 <script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},2500)</script>
 <style>html.boot body{visibility:hidden}</style>
+<link rel="preload" as="image" href="img/maps/mirage-bg.webp">
+<link rel="preload" as="image" href="img/maps/mirage-logo.png">
+<link rel="preload" as="image" href="img/maps/dust2-bg.webp">
+<link rel="preload" as="image" href="img/maps/dust2-logo.png">
+<link rel="preload" as="image" href="img/maps/nuke-bg.webp">
+<link rel="preload" as="image" href="img/maps/nuke-logo.png">
+<link rel="preload" as="image" href="img/maps/inferno-bg.webp">
+<link rel="preload" as="image" href="img/maps/inferno-logo.png">
+<link rel="preload" as="image" href="img/maps/ancient-bg.webp">
+<link rel="preload" as="image" href="img/maps/ancient-logo.png">
+<link rel="preload" as="image" href="img/maps/anubis-bg.webp">
+<link rel="preload" as="image" href="img/maps/anubis-logo.png">
+<link rel="preload" as="image" href="img/maps/cache-bg.webp">
+<link rel="preload" as="image" href="img/maps/cache-logo.png">
+<link rel="preload" as="image" href="img/maps/cobblestone-bg.webp">
+<link rel="preload" as="image" href="img/maps/cobblestone-logo.png">
+<link rel="preload" as="image" href="img/3d-beta.webp">
 <title>CS2 Utility Library</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1493,6 +1510,7 @@ background-attachment:fixed;
 .spawn{position:absolute;width:4.4%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
 .spawn svg,.spawn img{display:block;width:100%;height:100%;object-fit:contain}
 
+#maps .card .bg,#maps .card .logo{opacity:0}#maps .card .bg.in,#maps .card .logo.in{opacity:1}
 /* ===== 3D Beta: banner on the home page, button in the header ===== */
 .b3d{grid-column:1/-1;position:relative;display:flex;align-items:center;min-height:188px;padding:24px 28px;border-radius:12px;overflow:hidden;border:1px solid var(--line);
   background:#07080a;color:#fff;text-decoration:none;transition:border-color .15s}
@@ -1802,19 +1820,29 @@ function placeholder(id){
   return o+"</svg>";
 }
 
+const homeCards=new Map(),homeImgs=[];
 function renderHome(){
-  const g=$("#maps");g.innerHTML="";$("#b3Btn").href="beta/index.html";
-  const b3=document.createElement("a");b3.className="b3d";b3.href="beta/index.html";
-  b3.innerHTML=`<span><h2>3D Beta</h2><small>The same lineups on 3D maps, with moving smokes.</small><b>Open 3D Beta</b></span>`;
+  const g=$("#maps");$("#b3Btn").href="beta/index.html";
   MAPS.forEach(m=>{
-    const b=document.createElement("button");b.className="card";b.style.setProperty("--mc",m.color||"#4a5a66");
-    const ls=learnStats(m);
-    b.innerHTML=`<span class="bg"></span><span class="shade"></span><span class="logo"><span class="mono">${m.name[0]}</span></span><span class="txt"><h2>${m.name}</h2><small>${m.lineups.length} ${t("lineups")}${ls.k?`<span class="lp">· ${ls.k} learned</span>`:""}</small>${ls.n?`<i class="cprog" title="${ls.k}/${ls.n} learned"><b style="width:${ls.p}%"></b></i>`:""}</span>${m.new?`<em class="badge">${t("new")}</em>`:""}`;
-    loadImg(m.bg,()=>{b.querySelector(".bg").style.backgroundImage=`url("${m.bg}")`});
-    loadImg(m.logo,()=>{b.querySelector(".logo").innerHTML=`<img src="${m.logo}" alt="">`});
-    b.onclick=()=>openMap(m.id);g.appendChild(b);
+    let b=homeCards.get(m.id);const ls=learnStats(m);
+    const txt=`<h2>${m.name}</h2><small>${m.lineups.length} ${t("lineups")}${ls.k?`<span class="lp">· ${ls.k} learned</span>`:""}</small>${ls.n?`<i class="cprog" title="${ls.k}/${ls.n} learned"><b style="width:${ls.p}%"></b></i>`:""}`;
+    if(!b){
+      b=document.createElement("button");b.className="card";b.style.setProperty("--mc",m.color||"#4a5a66");
+      b.innerHTML=`<span class="bg"></span><span class="shade"></span><span class="logo"></span><span class="txt"></span>${m.new?`<em class="badge">${t("new")}</em>`:""}`;
+      const pic=(src,sel,ok,bad)=>homeImgs.push(new Promise(done=>{
+        const i=new Image(),el=b.querySelector(sel);i.alt="";i.src=src;
+        const end=f=>{f&&f(el,i);el.classList.add("in");done()};
+        i.decode?i.decode().then(()=>end(ok),()=>end(bad)):(i.onload=()=>end(ok),i.onerror=()=>end(bad))}));
+      pic(m.bg,".bg",el=>{el.style.backgroundImage=`url("${m.bg}")`});
+      pic(m.logo,".logo",(el,i)=>el.replaceChildren(i),el=>{el.innerHTML=`<span class="mono">${m.name[0]}</span>`});
+      b.onclick=()=>openMap(m.id);homeCards.set(m.id,b);g.appendChild(b);
+    }
+    const x=b.querySelector(".txt");if(x._h!==txt)x.innerHTML=x._h=txt;
   });
-  g.appendChild(b3);
+  if(!g.querySelector(".b3d")){
+    const b3=document.createElement("a");b3.className="b3d";b3.href="beta/index.html";
+    b3.innerHTML=`<span><h2>3D Beta</h2><small>The same lineups on 3D maps, with moving smokes.</small><b>Open 3D Beta</b></span>`;g.appendChild(b3);
+  }
 }
 
 /* radars are fetched in the background on start, so opening a map shows the real radar at once */
@@ -3288,8 +3316,8 @@ function drawCallouts(){
 
 sync();
 {const m=MAPS.find(m=>location.hash==="#/"+m.id);if(m)openMap(m.id)} /* coming back from the 3D Beta */
-/* show the page only once it is fully built and the fonts are in (max 0.8 s wait for fonts) */
-Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,800))]).then(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("boot")));
+/* show the page only once it is fully built and the fonts and card pictures are in (max 1.2 s wait) */
+Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...homeImgs]),new Promise(r=>setTimeout(r,1200))]).then(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("boot")));
 </script>
 </body>
 </html>
