@@ -241,7 +241,7 @@ function drawPins(){
   }
   const gs=groups(items()),cur=st.grp?gs.find(g=>g.m.some(l=>st.grp.m.includes(l))):gs.find(g=>g.m.includes(st.sel));
   gs.forEach(g=>{const on=g===cur;
-    pin({x:g.x,y:g.y,side:g.side,n:g.m.length,ok:g.m.every(l=>isLearned(m,l)),sel:on,dim:!!S.callouts&&!on,label:on?L((st.sel||g.m[0]).title).replace(/ (smoke|molotov|molly|flash|he)$/i,""):"",
+    pin({x:g.x,y:g.y,side:g.side,n:g.m.length,ok:g.m.every(l=>isLearned(m,l)),sel:on,dim:!!S.callouts&&!on,
       title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
         if(on)return;if(g.m.length===1)select(g.m[0]);else{st.sel=null;st.grp=g;drawPanel();drawPins();fly()}}})});
   if(cur)cur.m.filter(hasThrow).forEach(l=>tpin(l,l===st.sel));
