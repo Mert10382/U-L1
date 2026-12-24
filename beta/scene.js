@@ -129,18 +129,22 @@ class Stage{
   /* throws: [{from:[x,y]|null, to:[x,y], type, hgt, r, delay, color, dim}] */
   play(list,{instant=false}={}){
     this.arcs=[];this.puffs=[];const now=performance.now()/1000,still=instant||REDUCED.matches;
+    /* throws at the same spot land together, and the smoke opens only when they land */
+    const flight=o=>{const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;return clamp(.55+L*.09,.7,1.35)},
+      land={},key=o=>o.to.join()+"|"+(o.delay||0);
+    list.forEach(o=>{if(o.from)land[key(o)]=Math.max(land[key(o)]||0,flight(o))});
     list.forEach((o,i)=>{
-      const start=still?-99:now+(o.delay||0);let land=start+.15;
+      const start=still?-99:now+(o.delay||0);const dur=land[key(o)],t0=start+(dur||.15);
       const r=o.r||this.trueR();
       if(o.from){
         const a=this.at(...o.from),L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;
-        const hgt=o.hgt||clamp(L*(this.view==="top"?.16:.26),.35,this.view==="top"?1.3:2.1),dur=clamp(.55+L*.09,.7,1.35);land=start+dur;
+        const hgt=o.hgt||clamp(L*(this.view==="top"?.16:.26),.35,this.view==="top"?1.3:2.1);
         const n=72,pts=[],fl=[];
         for(let k=0;k<=n;k++){const t=k/n,x=o.from[0]+(o.to[0]-o.from[0])*t,y=o.from[1]+(o.to[1]-o.from[1])*t;
           pts.push(this.at(x,y,.25+(.12-.25)*t+4*hgt*t*(1-t)));fl.push(this.at(x,y,.004))}
         this.arcs.push({pts,fl,start,dur,col:o.color||[1,.52,.24],land:o.type==="smoke"?clamp(r*1.05/Math.hypot(L,hgt*2),.03,.4):.01,dim:o.dim?.35:1});
       }
-      if(!o.dim)this.puffs.push({x:o.to[0],y:o.to[1],type:o.type||"smoke",r,t0:land,seed:i*5.3});
+      if(!o.dim)this.puffs.push({x:o.to[0],y:o.to[1],type:o.type||"smoke",r,t0,seed:i*5.3});
     });
     this.kick();
   }

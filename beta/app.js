@@ -98,7 +98,7 @@ function route(){
 }
 addEventListener("hashchange",route);
 function show(v){
-  st.view=v;quizTimerStop();hidePrev();$("#panel").innerHTML="";
+  st.view=v;quizTimerStop();$("#panel").innerHTML="";
   $("#home").classList.toggle("hide",v!=="home");$("#map").classList.toggle("hide",v==="home");
   document.body.classList.remove("aim");
   if(v==="home"){mapStage.stop();homeStage.start()}else{homeStage.stop();mapStage.start()}
@@ -231,9 +231,9 @@ function drawPins(){
   if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,.42);s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
   const pin=(o)=>{
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>${o.sel&&o.label?`<span class="lab">${esc(o.label)}</span>`:""}`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
-    b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");if(o.src)hover(b,o.src);box.append(b);
+    b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");box.append(b);
   };
-  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);if(!on)hover(b,l);box.append(b)};
+  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
   if(st.type==="combo"){
     if(c){c.points.forEach((p,i)=>pin({low:c.points.some((o,j)=>j<i&&Math.abs(o.x-p.x)<16&&Math.abs(o.y-p.y)<7),x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,label:L(p.label)||typeName(p.type),title:L(p.label)}));if(hasThrow(c))tpin(c,true)}
@@ -242,7 +242,7 @@ function drawPins(){
   const gs=groups(items()),cur=st.grp?gs.find(g=>g.m.some(l=>st.grp.m.includes(l))):gs.find(g=>g.m.includes(st.sel));
   gs.forEach(g=>{const on=g===cur;
     pin({x:g.x,y:g.y,side:g.side,n:g.m.length,ok:g.m.every(l=>isLearned(m,l)),sel:on,dim:!!S.callouts&&!on,label:on?L((st.sel||g.m[0]).title).replace(/ (smoke|molotov|molly|flash|he)$/i,""):"",
-      title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),src:on?null:g,fn:()=>{
+      title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
         if(on)return;if(g.m.length===1)select(g.m[0]);else{st.sel=null;st.grp=g;drawPanel();drawPins();fly()}}})});
   if(cur)cur.m.filter(hasThrow).forEach(l=>tpin(l,l===st.sel));
 }
@@ -270,21 +270,6 @@ function mtools(){
   });
   w.style.touchAction="pan-y";
 })();
-
-/* ---------- hover preview ---------- */
-const HOVER=matchMedia("(hover:hover)").matches;let hpT=0;
-function hidePrev(){clearTimeout(hpT);const p=$("#prev");p.classList.add("hide");p.innerHTML=""}
-function hover(b,src){
-  if(!HOVER)return;
-  b.onpointerenter=()=>{hidePrev();hpT=setTimeout(()=>{
-    const p=$("#prev"),l=src.m?src.m[0]:src,n=src.m?src.m.length:1;if(!b.isConnected)return;
-    p.innerHTML=`<div>${esc(L(l.title))}<small>${n>1?`${n} throw spots: ${esc(src.m.map(o=>L(o.variant)).filter((v,i,a)=>v&&a.indexOf(v)===i).join(", "))}`:esc(subline(l))}</small></div>`;
-    if(l.video){const v=document.createElement("video");v.muted=v.loop=v.playsInline=v.autoplay=true;v.src=ROOT+l.video;v.onerror=()=>v.remove();p.prepend(v)}
-    p.classList.remove("hide");const r=b.getBoundingClientRect(),h=p.offsetHeight,w=p.offsetWidth;
-    p.style.left=clamp(r.left+r.width/2-w/2,12,innerWidth-w-12)+"px";p.style.top=(r.top-h-4>70?r.top-h-4:r.bottom+4)+"px";
-  },260)};
-  b.onpointerleave=hidePrev;
-}
 
 /* ================= video ================= */
 const RATES=[.25,.5,1];let VID=null;
