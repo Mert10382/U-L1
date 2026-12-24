@@ -231,7 +231,7 @@ function drawPins(){
   if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,.42);s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
   const pin=(o)=>{
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>${o.sel&&o.label?`<span class="lab">${esc(o.label)}</span>`:""}`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
-    b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");box.append(b);
+    b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");if(o.low)b.classList.add("low");box.append(b);
   };
   const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
@@ -269,6 +269,13 @@ function mtools(){
     if(st.view==="quiz")quizClick(p);else if(st.sel||st.grp)select(null);
   });
   w.style.touchAction="pan-y";
+  /* touch areas of close pins overlap: the pin nearest to the finger gets the tap */
+  w.addEventListener("click",e=>{
+    const hit=e.target.closest(".pins button");if(!hit||!e.detail)return;
+    const far=b=>{const r=b.getBoundingClientRect();return Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY)};
+    const near=[...hit.parentElement.querySelectorAll("button")].reduce((a,b)=>far(b)<far(a)-.5?b:a,hit);
+    if(near!==hit){e.stopPropagation();e.preventDefault();near.click()}
+  },true);
 })();
 
 /* ================= video ================= */
