@@ -87,8 +87,8 @@ class Stage{
     const tok=this.tok=(this.tok||0)+1;
     if(this.id===id&&this.S)return true;
     this.el.classList.add("off");
-    try{await loadJS(`assets/${id}.js`)}catch(e){return false}
-    const S=SCENES[id][this.view],im=new Image();im.src=`assets/${id}-${this.view}.webp`;
+    try{await loadJS(`assets/${id}.js?v=${window.V}`)}catch(e){return false}
+    const S=SCENES[id][this.view],im=new Image();im.src=`assets/${id}-${this.view}.webp?v=${window.V}`;
     const z=new Image();z.src=S.depth;
     await Promise.all([im.decode().catch(()=>{}),z.decode().catch(()=>{}),loadSprite(this.view)]);
     if(tok!==this.tok)return false;
@@ -213,7 +213,7 @@ class Stage{
   }
 }
 async function loadSprite(view){
-  await loadJS(`assets/smoke-${view}.js`).catch(()=>{});const s=SPRITES[view];if(!s||s.img)return;
+  await loadJS(`assets/smoke-${view}.js?v=${window.V}`).catch(()=>{});const s=SPRITES[view];if(!s||s.img)return;
   const i=new Image();i.src=s.src;await i.decode().catch(()=>{});s.img=i;
 }
 addEventListener("resize",()=>dispatchEvent(new Event("stage-resize")));

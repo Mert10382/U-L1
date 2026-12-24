@@ -171,7 +171,7 @@ function openHome(){show("home");document.title="CS2 Utility Library Beta";drawD
 function drawDock(){
   const d=$("#dock");d.innerHTML="";
   MAPS.forEach(m=>{const n=m.lineups.length;
-    const b=btn(n?"":"no",`<span class="pic"><img src="assets/${m.id}-dock.webp" alt="" onerror="this.remove()"></span><span class="n"><span>${esc(m.name)}</span><span>${n||(m.new?"New":"")}</span></span>`,()=>{if(st.hero===m)go("#/"+m.id);else drawHero(m)});
+    const b=btn(n?"":"no",`<span class="pic"><img src="assets/${m.id}-dock.webp?v=${window.V}" alt="" onerror="this.remove()"></span><span class="n"><span>${esc(m.name)}</span><span>${n||(m.new?"New":"")}</span></span>`,()=>{if(st.hero===m)go("#/"+m.id);else drawHero(m)});
     b.setAttribute("aria-pressed",st.hero===m);b._m=m;d.append(b)});
 }
 async function drawHero(m){
