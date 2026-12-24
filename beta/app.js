@@ -106,6 +106,8 @@ function show(v){
 }
 
 /* ================= top bar ================= */
+/* back to the classic 2D site, on the same map when one is open */
+function classicLink(cls){const a=el("a","classic "+cls,`${ic("back")}Classic site`);a.href=`../index.html${st.view==="map"?"#/"+st.map.id:""}`;a.title="Go to the classic 2D site";return a}
 function drawNav(){
   const n=$("#nav");n.innerHTML="";n.classList.toggle("map-view",st.view!=="home");
   if(st.view==="home")n.append(el("div","brand",`CS2 Utility Library <em>Beta</em>`));
@@ -117,6 +119,7 @@ function drawNav(){
       n.append(t);
     }
   }
+  n.append(classicLink("glass"));
   const r=el("div","right"),s=el("div","search");
   s.innerHTML=`<label class="glass">${ic("search")}<input id="q" type="search" placeholder="Search lineups" aria-label="Search lineups" autocomplete="off"></label><div class="res glass hide" id="res"></div>`;
   r.append(s,btn("nbtn tx",`Favorites${FAV.length?`<b>${FAV.length}</b>`:""}`,favDialog));
@@ -243,7 +246,7 @@ function drawPins(){
   if(cur)cur.m.filter(hasThrow).forEach(l=>tpin(l,l===st.sel));
 }
 function mtools(){
-  const t=$("#mtools"),m=st.map;t.innerHTML="";
+  const t=$("#mtools"),m=st.map;t.innerHTML="";t.append(classicLink("ph"));
   t.append(btn("sq",ic("minus"),()=>mapStage.setZoom(mapStage.zoom/1.5),"Zoom out"),btn("sq",ic("plus"),()=>mapStage.setZoom(mapStage.zoom*1.5),"Zoom in"));
   if(st.view==="map"&&(m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]))){
     const b=btn("","Callouts",()=>{S.callouts=!S.callouts;save();b.setAttribute("aria-pressed",!!S.callouts);drawPins()});b.setAttribute("aria-pressed",!!S.callouts);t.append(b)}

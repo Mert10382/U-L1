@@ -3287,6 +3287,7 @@ function drawCallouts(){
 }
 
 sync();
+{const m=MAPS.find(m=>location.hash==="#/"+m.id);if(m)openMap(m.id)} /* coming back from the 3D Beta */
 /* show the page only once it is fully built and the fonts are in (max 0.8 s wait for fonts) */
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,800))]).then(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("boot")));
 </script>

@@ -32,6 +32,10 @@ nav>*{pointer-events:auto}
 .brand{font-size:18px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .brand em{font-style:normal;font-size:13px;font-weight:600;color:var(--or);padding:3px 8px;border-radius:8px;background:rgba(255,122,61,.14)}
 .backb{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:600;letter-spacing:-.02em;height:48px}
+.classic{display:flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 14px;border-radius:20px;color:#dfe4ea;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.classic:hover{color:#fff;box-shadow:inset 0 0 0 1.5px var(--or)}
+a.classic.ph{display:none}
+.classic svg{width:16px;height:16px}
 .right{margin-left:auto;display:flex;align-items:center;gap:6px}
 .search{position:relative}
 .search label{display:flex;align-items:center;gap:10px;height:44px;width:250px;padding:0 16px;border-radius:22px;color:#aab2bf;cursor:text}
@@ -199,6 +203,8 @@ dialog h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
  .search label{width:44px;padding:0 13px}.search label input{opacity:0}.search label:focus-within{width:min(230px,56vw)}.search label:focus-within input{opacity:1}
  .brand{font-size:16px;white-space:nowrap}
  .res{position:fixed;left:16px;right:16px;top:66px;width:auto}
+ nav.map-view .classic{display:none}.mtools a.classic.ph{display:flex;position:static;order:9;height:38px}
+ .classic{position:absolute;right:0;top:54px;height:36px;padding:0 14px 0 10px;font-size:14px}
  .nbtn.tx{display:none}.backb{font-size:22px}.tog button{min-width:42px;padding:0 10px}
  .map-view .nbtn.w{display:none}
  .hero{left:20px;top:92px}.hero h1{font-size:clamp(56px,19vw,92px)}.hero .long{font-size:clamp(44px,14vw,80px)}.hero p{font-size:17px;margin-top:10px}.cta{margin-top:18px}.pill{height:48px}
