@@ -302,25 +302,27 @@ let shownVideo=null;
 function drawPanel(){
   const P=$("#panel"),m=st.map,l=st.sel;
   let scr=$(".screen",P),body=$(".body",P);
-  if(!scr||P.dataset.k!=="map"){P.innerHTML="";P.dataset.k="map";scr=el("div","screen");body=el("div","body");P.append(scr,body);shownVideo=null}
+  if(!scr||P.dataset.k!=="map"){P.innerHTML="";P.dataset.k="map";scr=el("div","screen");body=el("div","body split");P.append(scr,body);shownVideo=null}
   const vk=l?m.id+"|"+(l.video||L(l.title)):"none:"+(st.grp?"g":"")+m.lineups.length;
   if(shownVideo!==vk){shownVideo=vk;if(l)player(scr,l.video,{caption:L(l.caption)});else{VID=null;scr.className="screen";scr.innerHTML=st.grp?"Pick a throw spot":m.lineups.length?"Pick a lineup on the map":"No lineups on this map yet"}}
-  const top=body.scrollTop;body.innerHTML="";
-  if(l)body.append(info(m,l));
-  else if(st.grp){const i=el("div","info",`<h2>${esc(L(st.grp.m[0].title))}</h2><p class="desc">${st.grp.m.length} throw spots land here.</p>`);body.append(i);st.grp.m.forEach(o=>body.append(item(m,o,subline(o),()=>select(o))));body.append(el("div",null,"<br>"))}
+  /* fix: title, keys and tabs stay in place. lst: only the lineup list scrolls */
+  const old=$(".lst",body),lk=st.type+st.side,top=old&&old.dataset.k===lk?old.scrollTop:0;body.innerHTML="";
+  const fix=el("div","fix"),lst=el("div","lst");lst.dataset.k=lk;body.append(fix,lst);
+  if(l)fix.append(info(m,l));
+  else if(st.grp){const i=el("div","info",`<h2>${esc(L(st.grp.m[0].title))}</h2><p class="desc">${st.grp.m.length} throw spots land here.</p>`);fix.append(i);st.grp.m.forEach(o=>lst.append(item(m,o,subline(o),()=>select(o))));lst.append(el("div","gap"))}
   /* tabs */
   const tabs=el("div","tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Type");
   const cs=combosOf(m).filter(sideOk);
   [...Object.keys(TYPES).map(t=>[t,typeName(t),m.lineups.filter(x=>x.type===t&&sideOk(x)&&(!st.toLearn||!isLearned(m,x))).length]),...(combosOf(m).length?[["combo","Combo",cs.length]]:[])].forEach(([t,n,c])=>{
     const b=btn("",`${n} ${c}`,()=>{st.type=t;pickFirst();drawPanel();drawPins();fly()});b.setAttribute("aria-pressed",st.type===t);tabs.append(b)});
-  body.append(tabs);
+  fix.append(tabs);
   if(m.lineups.length&&st.type!=="combo"){
     const s=el("div","sub",`<span>${learnedN(m)} of ${m.lineups.length} learned</span>`),b=btn("lnk","To learn only",()=>{st.toLearn=!st.toLearn;if(st.sel&&!items().includes(st.sel))pickFirst();drawPanel();drawPins();fly()});
-    b.setAttribute("aria-pressed",st.toLearn);s.append(b);body.append(s)}
+    b.setAttribute("aria-pressed",st.toLearn);s.append(b);lst.append(s)}
   const list=items();
-  list.forEach(o=>{const b=item(m,o,subline(o),()=>select(o));b.setAttribute("aria-pressed",o===l);body.append(b)});
-  if(!list.length)body.append(el("div","empty",m.lineups.length?(st.toLearn?"Everything here is learned.":`No ${st.type==="combo"?"combos":plural(st.type).toLowerCase()} for ${st.side==="all"?"this map":"the "+st.side+" side"} yet.`):"No lineups on this map yet."));
-  body.scrollTop=top;
+  list.forEach(o=>{const b=item(m,o,subline(o),()=>select(o));b.setAttribute("aria-pressed",o===l);lst.append(b)});
+  if(!list.length)lst.append(el("div","empty",m.lineups.length?(st.toLearn?"Everything here is learned.":`No ${st.type==="combo"?"combos":plural(st.type).toLowerCase()} for ${st.side==="all"?"this map":"the "+st.side+" side"} yet.`):"No lineups on this map yet."));
+  lst.scrollTop=top;
 }
 function info(m,l){
   const i=el("div","info"),r=el("div","row",`<h2>${esc(L(l.title))}</h2>`);i.append(r);

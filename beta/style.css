@@ -87,17 +87,17 @@ a.classic.ph{display:none}
 .pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:2}
 /* side colour stays the same in every state: T orange, CT blue */
 .pin{--c:var(--or);--g:rgba(255,122,61,.3)}.pin.ct{--c:var(--ctp);--g:rgba(77,148,255,.32)}
-.pin i{display:grid;place-items:center;min-width:19px;height:19px;border-radius:13px;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 7px var(--g),0 3px 10px rgba(0,0,0,.65);font:700 14px/1 Geist,sans-serif;color:#0c0e12;transition:transform .15s}
-.pin.n i{min-width:25px;height:25px}
+.pin i{display:grid;place-items:center;min-width:17px;height:17px;border-radius:13px;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 7px var(--g),0 3px 10px rgba(0,0,0,.65);font:700 13px/1 Geist,sans-serif;color:#0c0e12;transition:transform .15s}
+.pin.n i{min-width:22px;height:22px}
 .pin.ok i{box-shadow:0 0 0 2px #fff,0 0 0 6px var(--ok),0 3px 10px rgba(0,0,0,.65)}
 .pin:hover{z-index:6}.pin:hover i{transform:scale(1.2)}
 .pin.sel{z-index:7}
-.pin.sel i{min-width:25px;height:25px;box-shadow:0 0 0 3px #fff,0 0 0 9px var(--g),0 3px 10px rgba(0,0,0,.65)}
+.pin.sel i{min-width:22px;height:22px;box-shadow:0 0 0 3px #fff,0 0 0 9px var(--g),0 3px 10px rgba(0,0,0,.65)}
 .pin.dim{opacity:.35}
 .lab{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:6px 12px;border-radius:10px;background:#fff;color:#0c0e12;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none}
 .pin.up .lab{bottom:auto;top:62px}
 .tp{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:5}
-.tp i{width:17px;height:17px;border-radius:50%;background:#07080a;border:4px solid var(--or);transition:transform .15s}
+.tp i{width:16px;height:16px;border-radius:50%;background:#07080a;border:4px solid var(--or);transition:transform .15s}
 .tp:hover i{transform:scale(1.25)}
 .tp.on i{background:#fff}.tp.ct i{border-color:var(--ctp)}
 .co{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));white-space:pre;text-align:center;font-weight:600;line-height:1.05;color:rgba(255,255,255,.88);text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9);pointer-events:none;z-index:1}
@@ -130,6 +130,10 @@ a.classic.ph{display:none}
 .qm{position:absolute;background:#14171c;display:grid;place-items:center;font-size:14px;color:var(--t3);z-index:2}
 .screen:fullscreen{height:100%;border-radius:0}
 .body{flex:1;min-height:0;overflow:auto;margin:0 -6px -6px;padding:0 6px 6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.body.split{display:flex;flex-direction:column;overflow:hidden}
+.fix{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:none}
+.lst{flex:1 1 0;min-height:148px;overflow:auto;margin:0 -6px;padding:0 6px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.gap{height:14px}
 .info{padding:16px 8px 14px}
 .row{display:flex;align-items:center;gap:8px}
 .info h2{margin:0;flex:1;min-width:0;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
@@ -194,6 +198,7 @@ dialog h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:14px;background:#fff;color:#0c0e12;font-size:15px;font-weight:600}
 
 @media (max-width:1240px){.panel{width:400px;right:24px}nav{left:24px;right:24px}.dock{left:24px;right:24px;overflow-x:auto}.dock button{flex:0 0 158px}.hero h1{font-size:104px}.hero{left:40px}#map .shade{background:linear-gradient(90deg,rgba(7,8,10,0) calc(100% - 450px),#07080a calc(100% - 350px)),linear-gradient(to bottom,rgba(7,8,10,.8),rgba(7,8,10,0) 14%)}.mtools{left:24px}}
+@media (max-height:780px) and (min-width:901px){.screen{aspect-ratio:auto;height:27vh}}
 @media (max-height:780px){.hero{top:112px}.hero h1{font-size:92px}.stats{margin-top:28px}.cta{margin-top:22px}.dock .pic{height:66px}.dock img{height:84px}}
 @media (max-width:900px){
  body{overflow:auto}
@@ -214,7 +219,7 @@ dialog h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
  #map .stagewrap{position:sticky;top:0;height:min(118vw,56vh);z-index:1;background:var(--bg)}
  #map .shade{display:none}
  #map .panel{position:relative;inset:auto;width:auto;margin:-14px 0 0;border-radius:24px 24px 0 0;min-height:52vh;z-index:9;background:#12151a;-webkit-backdrop-filter:none;backdrop-filter:none}
- .screen{height:auto;aspect-ratio:16/9}.body{overflow:visible}.mtools{position:absolute;left:12px;top:calc(min(118vw,56vh) - 66px);bottom:auto}
+ .screen{height:auto;aspect-ratio:16/9}.body,.body.split{display:block;overflow:visible}.fix{display:contents}.lst{overflow:visible;min-height:0}.mtools{position:absolute;left:12px;top:calc(min(118vw,56vh) - 66px);bottom:auto}
  .tabs{overflow-x:auto;scrollbar-width:none;top:0}.tabs button{padding:0 12px}
  .pin i{min-width:14px;height:14px;font-size:12px;box-shadow:0 0 0 1.5px #fff,0 0 0 5px var(--g),0 2px 8px rgba(0,0,0,.6)}.pin.ok i{box-shadow:0 0 0 1.5px #fff,0 0 0 4.5px var(--ok)}.pin.n i{min-width:20px;height:20px}.pin.sel i{min-width:19px;height:19px}.tp i{width:14px;height:14px;border-width:3px}
 }
