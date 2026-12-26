@@ -81,7 +81,7 @@ homeStage.frame=S3=>{
 };
 mapStage.frame=S3=>{
   const wrap=$("#mapStage").getBoundingClientRect(),W=wrap.width,H=wrap.height,b=S3.box,bw=b[2]-b[0],bh=(b[3]-b[1])*S3.h/S3.w;
-  const nr=narrow(),pw=innerWidth<=1240?436:504,x0=nr?6:14,lo=!!S3.mk,y0=nr?(lo?74:66):78,x1=nr?W-6:W-pw,y1=nr?H-62:H-(lo?84:6); /* the lower level keeps clear of the buttons */
+  const nr=narrow(),pw=innerWidth<=1240?436:504,x0=nr?6:14,y0=nr?66:78,x1=nr?W-6:W-pw,y1=nr?H-62:H-6;
   const w=Math.min((x1-x0)/bw,(y1-y0)/bh)*1,cx=(x0+x1)/2,cy=(y0+y1)/2;
   return {w,left:cx-(b[0]+b[2])/2*w,top:cy-(b[1]+b[3])/2*w*S3.h/S3.w,cx,cy};
 };
@@ -213,11 +213,11 @@ const underName=(m,t)=>m.id==="mirage"&&/\bunder(pass)?\b/i.test(t);
 const lowTo=(m,l)=>l.lowTo??l.low??(underName(m,L(l.title).split(" from ")[0])&&inLow(m,+l.x,+l.y));
 const lowFrom=(m,l)=>l.lowFrom??l.low??(hasThrow(l)&&underName(m,L(l.variant))&&inLow(m,+l.throwX,+l.throwY));
 const isLow=(m,l)=>!l.points&&!!(lowTo(m,l)||lowFrom(m,l));
-/* on the lower level: height of an end that lies on the floor above it, else undefined */
-const above=low=>st.level&&!low?0:undefined;
+/* on the lower level: height of an end that lies on the main level, else undefined */
+const above=(low,x,y)=>st.level&&!low&&x!=null?mapStage.floor(+x,+y,true):undefined;
 const levelOk=l=>!st.level||isLow(st.map,l);
 async function setLevel(v,keep){
-  if(st.level===v)return;const m=st.map;st.level=v;st.grp=null;mapStage.zoom=1;
+  if(st.level===v)return;const m=st.map;st.level=v;st.grp=null; /* same place, size and zoom: only the picture changes */
   if(!keep&&v&&!(st.sel&&isLow(m,st.sel))){ /* nothing underground picked yet: show the first lineup from there */
     const f=m.lineups.find(l=>l.type===st.type&&sideOk(l)&&isLow(m,l))||m.lineups.find(l=>sideOk(l)&&isLow(m,l))||m.lineups.find(l=>isLow(m,l));
     st.toLearn=false;st.sel=f||null;if(f){st.type=f.type;if(!sideOk(f))st.side="all"}else if(st.type==="combo")st.type="smoke";
@@ -241,9 +241,9 @@ const sideCol=l=>sideOf(l)==="CT"?[.30,.58,1]:[1,.52,.24];
 function fly(){
   const l=st.sel;
   if(l&&l.points)return mapStage.play(l.points.map((p,i)=>({from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+p.x,+p.y],type:p.type,delay:i*.35,color:sideCol(l)})));
-  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type,color:sideCol(l),za:above(lowFrom(st.map,l)),zb:above(lowTo(st.map,l))},
-    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o)),zb:above(lowTo(st.map,o))})):[])])}
-  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o)),zb:above(lowTo(st.map,o))}))]);
+  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type,color:sideCol(l),za:above(lowFrom(st.map,l),l.throwX,l.throwY),zb:above(lowTo(st.map,l),l.x,l.y)},
+    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o),o.throwX,o.throwY),zb:above(lowTo(st.map,o),o.x,o.y)})):[])])}
+  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o),o.throwX,o.throwY),zb:above(lowTo(st.map,o),o.x,o.y)}))]);
   mapStage.play([]);
 }
 const place=(e,x,y,z=.12,fl)=>{const p=fl==null?mapStage.at(+x,+y,z):mapStage.abs(+x,+y,z+fl);e.style.left=p[0]+"%";e.style.top=p[1]+"%";return p};
@@ -259,7 +259,7 @@ function drawPins(){
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
     b.setAttribute("aria-label",o.title);place(b,o.x,o.y,.12,o.fl);box.append(b);
   };
-  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25,above(l.points||lowFrom(m,l)));box.append(b)};
+  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25,above(l.points||lowFrom(m,l),l.throwX,l.throwY));box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
   if(st.type==="combo"){
     if(c){c.points.forEach(p=>pin({x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,title:L(p.label)||typeName(p.type)}));if(hasThrow(c))tpin(c,true)}
@@ -268,7 +268,7 @@ function drawPins(){
   const gs=groups(items()),cur=st.grp?gs.find(g=>g.m.some(l=>st.grp.m.includes(l))):gs.find(g=>g.m.includes(st.sel));
   gs.forEach(g=>{const on=g===cur;
     pin({x:g.x,y:g.y,side:g.side,n:g.m.length,ok:g.m.every(l=>isLearned(m,l)),sel:on,dim:!!S.callouts&&!on,
-      fl:above(lowTo(m,g.m[0])),title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
+      fl:above(lowTo(m,g.m[0]),g.x,g.y),title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
         if(on)return;if(g.m.length===1)select(g.m[0]);else{st.sel=null;st.grp=g;drawPanel();drawPins();fly()}}})});
   if(cur)cur.m.filter(hasThrow).forEach(l=>tpin(l,l===st.sel));
 }

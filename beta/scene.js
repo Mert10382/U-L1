@@ -94,7 +94,7 @@ class Stage{
   async load(id,level=""){
     const tok=this.tok=(this.tok||0)+1;
     if(this.id===id&&this.level===level&&this.S)return true;
-    this.el.classList.add("off");if(this.g2)this.fresh(); /* a browser that refused WebGL earlier may allow it again */
+    if(this.id!==id)this.el.classList.add("off");if(this.g2)this.fresh(); /* a browser that refused WebGL earlier may allow it again */
     try{await loadJS(`assets/${id}.js?v=${window.V}`)}catch(e){return false}
     if(level&&!SCENES[id][level])level="";
     const S=SCENES[id][level||this.view],im=new Image();im.src=`assets/${id}-${level||this.view}.webp?v=${window.V}`;
@@ -108,8 +108,8 @@ class Stage{
   /* percent x,y + height in model units -> [x%, y%, depth] of the picture */
   at(x,y,z=0){return this.abs(x,y,z+this.floor(x,y))}
   /* real floor heights of the map (model units, 0 = main level), where the scene has them */
-  floor(x,y){
-    const g=this.grid();if(!g)return 0;
+  floor(x,y,main){
+    const g=main?(SCENES[this.id]||{}).g:this.grid();if(!g)return 0;
     if(!g.a){const s=atob(g.d);g.a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)g.a[i]=s.charCodeAt(i)}
     const n=g.n,i=clamp(Math.floor(x/100*n),0,n-1),j=clamp(Math.floor(y/100*n),0,n-1);return g.lo+(g.hi-g.lo)*g.a[j*n+i]/255;
   }
