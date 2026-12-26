@@ -70,7 +70,7 @@ function score(title,q){
 }
 
 /* ================= state + routing ================= */
-const st={view:"",hero:MAPS[0],map:null,side:"all",type:"smoke",sel:null,grp:null,toLearn:false};
+const st={view:"",hero:MAPS[0],map:null,side:"all",level:"",type:"smoke",sel:null,grp:null,toLearn:false};
 const homeStage=new Stage($("#homeStage"),"hero"),mapStage=new Stage($("#mapStage"),"top");
 const narrow=()=>innerWidth<=900;
 homeStage.frame=S3=>{
@@ -81,7 +81,7 @@ homeStage.frame=S3=>{
 };
 mapStage.frame=S3=>{
   const wrap=$("#mapStage").getBoundingClientRect(),W=wrap.width,H=wrap.height,b=S3.box,bw=b[2]-b[0],bh=(b[3]-b[1])*S3.h/S3.w;
-  const nr=narrow(),pw=innerWidth<=1240?436:504,x0=nr?6:14,y0=nr?66:78,x1=nr?W-6:W-pw,y1=nr?H-62:H-6;
+  const nr=narrow(),pw=innerWidth<=1240?436:504,x0=nr?6:14,lo=!!S3.mk,y0=nr?(lo?74:66):78,x1=nr?W-6:W-pw,y1=nr?H-62:H-(lo?84:6); /* the lower level keeps clear of the buttons */
   const w=Math.min((x1-x0)/bw,(y1-y0)/bh)*1,cx=(x0+x1)/2,cy=(y0+y1)/2;
   return {w,left:cx-(b[0]+b[2])/2*w,top:cy-(b[1]+b[3])/2*w*S3.h/S3.w,cx,cy};
 };
@@ -191,7 +191,7 @@ async function drawHero(m){
 async function openMap(m,idx){
   const same=st.map===m&&st.view==="map";st.map=m;document.title=`${m.name}, CS2 Utility Library Beta`;
   st.sel=null;st.grp=null;st.toLearn=false;
-  if(!same){mapStage.zoom=1;st.side="all"}
+  if(!same){mapStage.zoom=1;st.side="all"}st.level="";
   let l=st.want;st.want=null;
   if(!l&&idx)l=idx[0]==="c"?combosOf(m)[+idx.slice(1)]:m.lineups[+idx];
   if(l){st.sel=l;st.type=l.points?"combo":l.type;if(st.side!=="all")st.side=sideOf(l)}
@@ -201,13 +201,37 @@ async function openMap(m,idx){
   st.wantType=null;show("map");drawPanel();mtools();
   if(await mapStage.load(m.id)&&st.map===m&&st.view==="map"){drawPins();fly()}
 }
+/* ---------- the level under the map: a model of its own, with only the lineups thrown from there or landing there ---------- */
+const LOW=["mirage","nuke"];
+/* Radar coordinates carry no height, and other floors lie above the lower rooms. So a lineup is underground when data.js says so
+   (low:true, or lowFrom / lowTo for one end only), and on Mirage also when an end lies in the tunnel and is called Under or Underpass. */
+function inLow(m,x,y){
+  const g=SCENES[m.id]&&SCENES[m.id].low;if(!g||x==null)return false;
+  const s=g.mask||(g.mask=atob(g.mk)),i=Math.floor(y/100*128)*128+Math.floor(x/100*128);return !!(s.charCodeAt(i>>3)>>(7-i%8)&1);
+}
+const underName=(m,t)=>m.id==="mirage"&&/\bunder(pass)?\b/i.test(t);
+const lowTo=(m,l)=>l.lowTo??l.low??(underName(m,L(l.title).split(" from ")[0])&&inLow(m,+l.x,+l.y));
+const lowFrom=(m,l)=>l.lowFrom??l.low??(hasThrow(l)&&underName(m,L(l.variant))&&inLow(m,+l.throwX,+l.throwY));
+const isLow=(m,l)=>!l.points&&!!(lowTo(m,l)||lowFrom(m,l));
+/* on the lower level: height of an end that lies on the floor above it, else undefined */
+const above=low=>st.level&&!low?0:undefined;
+const levelOk=l=>!st.level||isLow(st.map,l);
+async function setLevel(v,keep){
+  if(st.level===v)return;const m=st.map;st.level=v;st.grp=null;mapStage.zoom=1;
+  if(!keep&&v&&!(st.sel&&isLow(m,st.sel))){ /* nothing underground picked yet: show the first lineup from there */
+    const f=m.lineups.find(l=>l.type===st.type&&sideOk(l)&&isLow(m,l))||m.lineups.find(l=>sideOk(l)&&isLow(m,l))||m.lineups.find(l=>isLow(m,l));
+    st.toLearn=false;st.sel=f||null;if(f){st.type=f.type;if(!sideOk(f))st.side="all"}else if(st.type==="combo")st.type="smoke";
+  }
+  drawNav();drawPanel();mtools();if(await mapStage.load(m.id,v)&&st.map===m&&st.view==="map"){drawPins();fly()}
+}
 const sideOk=l=>st.side==="all"||sideOf(l)===st.side;
-const items=()=>st.type==="combo"?combosOf(st.map).filter(sideOk):st.map.lineups.filter(l=>l.type===st.type&&sideOk(l)&&(!st.toLearn||!isLearned(st.map,l)));
+const items=()=>st.type==="combo"?combosOf(st.map).filter(sideOk):st.map.lineups.filter(l=>l.type===st.type&&sideOk(l)&&levelOk(l)&&(!st.toLearn||!isLearned(st.map,l)));
 function pickFirst(){st.grp=null;st.sel=items()[0]||null}
 function drawMap(refly){drawNav();drawPanel();drawPins();if(refly)fly()}
 function select(l){
   if(!l){st.sel=null;st.grp=null;drawPanel();drawPins();fly();return}
-  st.type=l.points?"combo":l.type;if(!sideOk(l))st.side=sideOf(l);st.sel=l;st.grp=null;drawMap(true);
+  st.type=l.points?"combo":l.type;if(!sideOk(l))st.side=sideOf(l);st.sel=l;st.grp=null;
+  if(!levelOk(l))setLevel("",true);else drawMap(true); /* a lineup of the main level leaves the lower one */
   const cur=$("#panel .it[aria-pressed=true]");if(cur&&!narrow())cur.scrollIntoView({block:"nearest"});
   if(narrow())scrollTo({top:0,behavior:"smooth"});
 }
@@ -217,23 +241,25 @@ const sideCol=l=>sideOf(l)==="CT"?[.30,.58,1]:[1,.52,.24];
 function fly(){
   const l=st.sel;
   if(l&&l.points)return mapStage.play(l.points.map((p,i)=>({from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+p.x,+p.y],type:p.type,delay:i*.35,color:sideCol(l)})));
-  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type,color:sideCol(l)},
-    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true,color:sideCol(o)})):[])])}
-  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true,color:sideCol(o)}))]);
+  if(l){const g=groupOf(l);return mapStage.play([{from:hasThrow(l)?[+l.throwX,+l.throwY]:null,to:[+l.x,+l.y],type:l.type,color:sideCol(l),za:above(lowFrom(st.map,l)),zb:above(lowTo(st.map,l))},
+    ...(g?g.m.filter(o=>o!==l&&hasThrow(o)).map(o=>({from:[+o.throwX,+o.throwY],to:[+l.x,+l.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o)),zb:above(lowTo(st.map,o))})):[])])}
+  if(st.grp)return mapStage.play([{from:null,to:[st.grp.x,st.grp.y],type:st.grp.type},...st.grp.m.filter(hasThrow).map(o=>({from:[+o.throwX,+o.throwY],to:[st.grp.x,st.grp.y],type:o.type,dim:true,color:sideCol(o),za:above(lowFrom(st.map,o)),zb:above(lowTo(st.map,o))}))]);
   mapStage.play([]);
 }
-const place=(e,x,y,z=.12)=>{const p=mapStage.at(+x,+y,z);e.style.left=p[0]+"%";e.style.top=p[1]+"%";return p};
+const place=(e,x,y,z=.12,fl)=>{const p=fl==null?mapStage.at(+x,+y,z):mapStage.abs(+x,+y,z+fl);e.style.left=p[0]+"%";e.style.top=p[1]+"%";return p};
 const CO={xs:9.5,s:11,m:13,l:15,xl:18};
+/* names of the level on screen */
+const calloutsOf=m=>st.level?typeof CALLOUTS_LOW!=="undefined"&&CALLOUTS_LOW[m.id]:m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]);
 function drawPins(){
-  if(!mapStage.S||st.view!=="map"||mapStage.id!==st.map.id)return;
+  if(!mapStage.S||st.view!=="map"||mapStage.id!==st.map.id||mapStage.level!==st.level)return;
   const box=mapStage.pins,m=st.map;box.innerHTML="";
-  const co=m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]);
+  const co=calloutsOf(m);
   if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,Math.max(.12,.42-mapStage.floor(x,y)));s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
   const pin=(o)=>{
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
-    b.setAttribute("aria-label",o.title);place(b,o.x,o.y);box.append(b);
+    b.setAttribute("aria-label",o.title);place(b,o.x,o.y,.12,o.fl);box.append(b);
   };
-  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);box.append(b)};
+  const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25,above(l.points||lowFrom(m,l)));box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
   if(st.type==="combo"){
     if(c){c.points.forEach(p=>pin({x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,title:L(p.label)||typeName(p.type)}));if(hasThrow(c))tpin(c,true)}
@@ -242,14 +268,17 @@ function drawPins(){
   const gs=groups(items()),cur=st.grp?gs.find(g=>g.m.some(l=>st.grp.m.includes(l))):gs.find(g=>g.m.includes(st.sel));
   gs.forEach(g=>{const on=g===cur;
     pin({x:g.x,y:g.y,side:g.side,n:g.m.length,ok:g.m.every(l=>isLearned(m,l)),sel:on,dim:!!S.callouts&&!on,
-      title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
+      fl:above(lowTo(m,g.m[0])),title:g.m.length>1?`${L(g.m[0].title)}, ${g.m.length} throw spots`:L(g.m[0].title),fn:()=>{
         if(on)return;if(g.m.length===1)select(g.m[0]);else{st.sel=null;st.grp=g;drawPanel();drawPins();fly()}}})});
   if(cur)cur.m.filter(hasThrow).forEach(l=>tpin(l,l===st.sel));
 }
 function mtools(){
-  const t=$("#mtools"),m=st.map;t.innerHTML="";t.append(classicLink("ph"));
+  const t=$("#mtools"),m=st.map,L=$("#levels");
+  L.innerHTML="";L.classList.toggle("hide",st.view!=="map"||!LOW.includes(m.id));
+  [["","Upper"],["low","Lower"]].forEach(([v,x])=>{const b=btn("",x,()=>setLevel(v),v?"Show the underground level":"Show the main level");b.setAttribute("aria-pressed",st.level===v);L.append(b)});
+  t.innerHTML="";t.append(classicLink("ph"));
   t.append(btn("sq",ic("minus"),()=>mapStage.setZoom(mapStage.zoom/1.5),"Zoom out"),btn("sq",ic("plus"),()=>mapStage.setZoom(mapStage.zoom*1.5),"Zoom in"));
-  if(st.view==="map"&&(m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]))){
+  if(st.view==="map"&&calloutsOf(m)){
     const b=btn("","Callouts",()=>{S.callouts=!S.callouts;save();b.setAttribute("aria-pressed",!!S.callouts);drawPins()});b.setAttribute("aria-pressed",!!S.callouts);t.append(b)}
 }
 /* zoom with the wheel or two fingers, drag to move */
@@ -310,8 +339,8 @@ function drawPanel(){
   const P=$("#panel"),m=st.map,l=st.sel;
   let scr=$(".screen",P),body=$(".body",P);
   if(!scr||P.dataset.k!=="map"){P.innerHTML="";P.dataset.k="map";scr=el("div","screen");body=el("div","body split");P.append(scr,body);shownVideo=null}
-  const vk=l?m.id+"|"+(l.video||L(l.title)):"none:"+(st.grp?"g":"")+m.lineups.length;
-  if(shownVideo!==vk){shownVideo=vk;if(l)player(scr,l.video,{caption:L(l.caption)});else{VID=null;scr.className="screen";scr.innerHTML=st.grp?"Pick a throw spot":m.lineups.length?"Pick a lineup on the map":"No lineups on this map yet"}}
+  const vk=l?m.id+"|"+(l.video||L(l.title)):"none:"+st.level+(st.grp?"g":"")+m.lineups.length;
+  if(shownVideo!==vk){shownVideo=vk;if(l)player(scr,l.video,{caption:L(l.caption)});else{VID=null;scr.className="screen";scr.innerHTML=st.grp?"Pick a throw spot":m.lineups.length?st.level&&!items().length?"No underground lineups here yet":"Pick a lineup on the map":"No lineups on this map yet"}}
   /* fix: title, keys and tabs stay in place. lst: only the lineup list scrolls */
   const old=$(".lst",body),lk=st.type+st.side,top=old&&old.dataset.k===lk?old.scrollTop:0;body.innerHTML="";
   const fix=el("div","fix"),lst=el("div","lst");lst.dataset.k=lk;body.append(fix,lst);
@@ -320,7 +349,7 @@ function drawPanel(){
   /* tabs */
   const tabs=el("div","tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Type");
   const cs=combosOf(m).filter(sideOk);
-  [...Object.keys(TYPES).map(t=>[t,typeName(t),m.lineups.filter(x=>x.type===t&&sideOk(x)&&(!st.toLearn||!isLearned(m,x))).length]),...(combosOf(m).length?[["combo","Combo",cs.length]]:[])].forEach(([t,n,c])=>{
+  [...Object.keys(TYPES).map(t=>[t,typeName(t),m.lineups.filter(x=>x.type===t&&sideOk(x)&&levelOk(x)&&(!st.toLearn||!isLearned(m,x))).length]),...(combosOf(m).length&&!st.level?[["combo","Combo",cs.length]]:[])].forEach(([t,n,c])=>{
     const b=btn("",`${n} ${c}`,()=>{st.type=t;pickFirst();drawPanel();drawPins();fly()});b.setAttribute("aria-pressed",st.type===t);tabs.append(b)});
   fix.append(tabs);
   if(m.lineups.length&&st.type!=="combo"){

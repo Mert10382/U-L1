@@ -119,3 +119,8 @@ const CALLOUTS={
     ["CT Spawn", 60.4, 19.4, 13, 0, true]
   ]
 };
+/* names on the underground level */
+const CALLOUTS_LOW={
+  mirage:[["Under",41.2,31.5,17,-90],["Back Alley\nStairs",50.5,21.1,14,-12],["Mid Stairs",41,42.4,12,0]],
+  nuke:[["Ramp",57.1,34.3,16,0],["B Site",57.1,49.5,20,0],["Control\nRoom",65.6,48,12,0],["Decon",64.0,54,12,0],["Tunnels",58.6,64.4,14,0],["Secret",67.5,67.3,15,0]]
+};

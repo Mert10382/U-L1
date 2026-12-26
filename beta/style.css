@@ -104,6 +104,7 @@ a.classic.ph{display:none}
 .mark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0c0e12;font-weight:700;z-index:8;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.6)}
 .spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#0c0e12;font-weight:700;font-size:17px;z-index:8;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.6)}
 .spot:hover{background:#ffd9c7}.spot.right{background:var(--ok)}.spot.wrong{background:var(--bad)}.spot.fade{opacity:.4}
+.levels{position:fixed;left:40px;bottom:86px;z-index:12}.levels button{min-width:74px;height:38px;font-size:15px}
 .mtools{position:fixed;left:40px;bottom:28px;z-index:12;display:flex;gap:6px;padding:4px;border-radius:22px}
 .mtools button{height:38px;min-width:38px;padding:0 14px;border-radius:19px;font-size:15px;font-weight:500;color:#dfe4ea}
 .mtools button:hover{background:rgba(255,255,255,.1)}.mtools button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
@@ -197,7 +198,7 @@ dialog h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
 .guide{margin:0;font-size:15px;line-height:1.5;color:var(--t2)}.guide dt{margin-top:14px;font-weight:600;color:#fff;display:flex;gap:10px;align-items:center}.guide dd{margin:3px 0 0}
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:14px;background:#fff;color:#0c0e12;font-size:15px;font-weight:600}
 
-@media (max-width:1240px){.panel{width:400px;right:24px}nav{left:24px;right:24px}.dock{left:24px;right:24px;overflow-x:auto}.dock button{flex:0 0 158px}.hero h1{font-size:104px}.hero{left:40px}#map .shade{background:linear-gradient(90deg,rgba(7,8,10,0) calc(100% - 450px),#07080a calc(100% - 350px)),linear-gradient(to bottom,rgba(7,8,10,.8),rgba(7,8,10,0) 14%)}.mtools{left:24px}}
+@media (max-width:1240px){.panel{width:400px;right:24px}nav{left:24px;right:24px}.dock{left:24px;right:24px;overflow-x:auto}.dock button{flex:0 0 158px}.hero h1{font-size:104px}.hero{left:40px}#map .shade{background:linear-gradient(90deg,rgba(7,8,10,0) calc(100% - 450px),#07080a calc(100% - 350px)),linear-gradient(to bottom,rgba(7,8,10,.8),rgba(7,8,10,0) 14%)}.mtools,.levels{left:24px}}
 @media (max-height:780px) and (min-width:901px){.screen{aspect-ratio:auto;height:27vh}}
 @media (max-height:780px){.hero{top:112px}.hero h1{font-size:92px}.stats{margin-top:28px}.cta{margin-top:22px}.dock .pic{height:66px}.dock img{height:84px}}
 @media (max-width:900px){
@@ -219,7 +220,7 @@ dialog h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
  #map .stagewrap{position:sticky;top:0;height:min(118vw,56vh);z-index:1;background:var(--bg)}
  #map .shade{display:none}
  #map .panel{position:relative;inset:auto;width:auto;margin:-14px 0 0;border-radius:24px 24px 0 0;min-height:52vh;z-index:9;background:#12151a;-webkit-backdrop-filter:none;backdrop-filter:none}
- .screen{height:auto;aspect-ratio:16/9}.body,.body.split{display:block;overflow:visible}.fix{display:contents}.lst{overflow:visible;min-height:0}.mtools{position:absolute;left:12px;top:calc(min(118vw,56vh) - 66px);bottom:auto}
+ .screen{height:auto;aspect-ratio:16/9}.body,.body.split{display:block;overflow:visible}.fix{display:contents}.lst{overflow:visible;min-height:0}.mtools{position:absolute;left:12px;top:calc(min(118vw,56vh) - 66px);bottom:auto}.levels{position:absolute;left:auto;right:12px;top:66px;bottom:auto;border-radius:20px}.levels button{height:32px;min-width:56px;padding:0 10px;font-size:14px}
  .tabs{overflow-x:auto;scrollbar-width:none;top:0}.tabs button{padding:0 12px}
  /* small pins on phones, so the smoke stays visible */
  .pin i{min-width:9px;height:9px;font-size:10px;box-shadow:0 0 0 1px #fff,0 0 0 3px var(--g),0 1px 4px rgba(0,0,0,.6)}.pin.ok i{box-shadow:0 0 0 1px #fff,0 0 0 2.5px var(--ok)}.pin.n i{min-width:14px;height:14px}

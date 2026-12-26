@@ -90,16 +90,18 @@ class Stage{
   tex(t,im,pre){const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
     for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
-  async load(id){
+  /* level: "" = the main map, "low" = the part under it (Nuke, Mirage's Under), a scene of its own */
+  async load(id,level=""){
     const tok=this.tok=(this.tok||0)+1;
-    if(this.id===id&&this.S)return true;
+    if(this.id===id&&this.level===level&&this.S)return true;
     this.el.classList.add("off");if(this.g2)this.fresh(); /* a browser that refused WebGL earlier may allow it again */
     try{await loadJS(`assets/${id}.js?v=${window.V}`)}catch(e){return false}
-    const S=SCENES[id][this.view],im=new Image();im.src=`assets/${id}-${this.view}.webp?v=${window.V}`;
+    if(level&&!SCENES[id][level])level="";
+    const S=SCENES[id][level||this.view],im=new Image();im.src=`assets/${id}-${level||this.view}.webp?v=${window.V}`;
     const z=new Image();z.src=S.depth;
     await Promise.all([im.decode().catch(()=>{}),z.decode().catch(()=>{}),loadSprite(this.view)]);
     if(tok!==this.tok)return false;
-    this.clear();this.pins.innerHTML="";this.id=id;this.S=S;this.unit=S.unit;this.zimg=z;this.zd=undefined;this.uploaded=null;
+    this.clear();this.pins.innerHTML="";this.id=id;this.level=level;this.S=S;this.unit=S.unit;this.zimg=z;this.zd=undefined;this.uploaded=null;
     this.img.src=im.src;this.layout();await new Promise(r=>requestAnimationFrame(r));
     this.el.classList.remove("off");this.kick();return true;
   }
@@ -107,15 +109,16 @@ class Stage{
   at(x,y,z=0){return this.abs(x,y,z+this.floor(x,y))}
   /* real floor heights of the map (model units, 0 = main level), where the scene has them */
   floor(x,y){
-    const g=SCENES[this.id]&&SCENES[this.id].g;if(!g)return 0;
+    const g=this.grid();if(!g)return 0;
     if(!g.a){const s=atob(g.d);g.a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)g.a[i]=s.charCodeAt(i)}
     const n=g.n,i=clamp(Math.floor(x/100*n),0,n-1),j=clamp(Math.floor(y/100*n),0,n-1);return g.lo+(g.hi-g.lo)*g.a[j*n+i]/255;
   }
+  grid(){const s=SCENES[this.id];return s&&(this.level?s[this.level].g:s.g)}
   /* the same with the height counted from the main level */
   abs(x,y,z=0){const m=this.S.m,r=m.map(k=>k[0]*x+k[1]*y+k[2]*z+k[3]);return [(r[0]/r[2]+1)*50,(1-r[1]/r[2])*50,r[2]]}
   /* picture fraction 0..1 -> percent on the floor */
   inv(u,v){
-    const m=this.S.m,X=u*2-1,Y=1-v*2,g=(SCENES[this.id]||{}).g;
+    const m=this.S.m,X=u*2-1,Y=1-v*2,g=this.grid();
     const a=m[0][0]-X*m[2][0],b=m[0][1]-X*m[2][1],c=m[1][0]-Y*m[2][0],d=m[1][1]-Y*m[2][1],D=a*d-b*c;
     const hit=z=>{const e=X*(m[2][3]+m[2][2]*z)-m[0][3]-m[0][2]*z,f=Y*(m[2][3]+m[2][2]*z)-m[1][3]-m[1][2]*z;return {x:(e*d-b*f)/D,y:(a*f-e*c)/D}};
     if(!g)return hit(0);
@@ -154,11 +157,11 @@ class Stage{
     list.forEach(o=>{if(o.from)land[key(o)]=Math.max(land[key(o)]||0,flight(o))});
     list.forEach((o,i)=>{
       const start=still?-99:now+(o.delay||0);const dur=land[key(o)],t0=start+(dur||.15);
-      const r=o.r||this.trueR(),zp=this.floor(...o.to);
+      const r=o.r||this.trueR(),zp=o.zb??this.floor(...o.to);
       if(o.from){
-        const a=this.at(...o.from),L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;
+        const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;
         const hgt=o.hgt||clamp(L*(this.view==="top"?.16:.26),.35,this.view==="top"?1.3:2.1);
-        const n=72,pts=[],fl=[],za=this.floor(...o.from),zb=this.floor(...o.to);
+        const n=72,pts=[],fl=[],za=o.za??this.floor(...o.from),zb=zp;
         for(let k=0;k<=n;k++){const t=k/n,x=o.from[0]+(o.to[0]-o.from[0])*t,y=o.from[1]+(o.to[1]-o.from[1])*t;
           pts.push(this.abs(x,y,za+(zb-za)*t+.25+(.12-.25)*t+4*hgt*t*(1-t)));fl.push(this.at(x,y,.004))}
         this.arcs.push({pts,fl,start,dur,col:o.color||[1,.52,.24],land:o.type==="smoke"?clamp(r*1.05/Math.hypot(L,hgt*2),.03,.4):.01,dim:o.dim?.35:1});
