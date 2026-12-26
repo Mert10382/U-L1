@@ -373,7 +373,7 @@ function setDialog(){
   g.append(btn("lnk","Difficulty guide",guideDialog),
     btn("lnk","Copy progress backup",()=>{const o={app:"cs2ul",v:1,date:new Date().toISOString()};[K.learn,K.fav,K.best,K.daily,K.streak].forEach(k=>{const v=read(k,null);if(v!=null)o[k]=v});copy(JSON.stringify(o),"Copied. Paste it into a .txt file to keep it.")}),
     btn("lnk","Load backup",loadDialog),btn("lnk","Open the current site",()=>{location.href=ROOT+"index.html"}));
-  d.append(g,el("p","guide",'<br>Favorites, learned marks, notes and quiz scores are shared with the current site in this browser. Videos: <b>Space</b> play, <b>← →</b> previous or next, <b>R</b> replay, <b>S</b> slow, <b>F</b> full screen.'));
+  d.append(g,el("p","guide",'<br>Favorites, learned marks, notes and quiz scores are shared with the current site in this browser. Videos: <b>Space</b> play, <b>← →</b> previous or next, <b>R</b> replay, <b>S</b> slow, <b>F</b> full screen.<br><br>Effects: '+(mapStage.gl?"WebGL":"without WebGL"+(mapStage.why?" ("+mapStage.why.replace(/[<>&]/g," ")+")":""))+(REDUCED.matches?", system asks for less motion":"")));
 }
 function loadDialog(){
   const d=dialog("Load backup");d.append(el("p","guide","Paste your backup text. It replaces the progress in this browser."));

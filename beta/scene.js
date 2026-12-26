@@ -65,13 +65,14 @@ class Stage{
   }
   /* WebGL draws the throws and smokes. Where the browser has none (graphics acceleration off, driver trouble) a plain canvas does it. */
   setup(){
-    const cv=this.cv;this.g2=null;this.uploaded=null;this.sprite=null;this.initGL();
-    if(!this.gl){this.g2=cv.getContext("2d");return}
+    const cv=this.cv;this.g2=null;this.why="";cv.addEventListener("webglcontextcreationerror",e=>this.why=e.statusMessage||"");this.uploaded=null;this.sprite=null;this.initGL();
+    if(!this.gl){this.g2=cv.getContext("2d");this.box=null;loadFX();return}
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(cv!==this.cv)return;this.gl=null;
       /* the browser usually gives it back at once; if not, start over on a new canvas */
-      this.lost=setTimeout(()=>{if(cv!==this.cv||this.gl)return;const n=document.createElement("canvas");n.width=cv.width;n.height=cv.height;cv.replaceWith(n);this.cv=n;this.setup();this.kick()},800)});
+      this.lost=setTimeout(()=>{if(cv!==this.cv||this.gl)return;this.fresh();this.kick()},800)});
     cv.addEventListener("webglcontextrestored",()=>{if(cv!==this.cv)return;clearTimeout(this.lost);this.initGL();this.uploaded=null;this.sprite=null;this.kick()});
   }
+  fresh(){if(this.cl)this.cl.remove();const n=document.createElement("canvas");n.width=this.cv.width;n.height=this.cv.height;this.cv.replaceWith(n);this.cv=n;this.setup()}
   initGL(){
     const gl=this.gl=this.cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:false});
     if(!gl)return;
@@ -92,13 +93,13 @@ class Stage{
   async load(id){
     const tok=this.tok=(this.tok||0)+1;
     if(this.id===id&&this.S)return true;
-    this.el.classList.add("off");
+    this.el.classList.add("off");if(this.g2)this.fresh(); /* a browser that refused WebGL earlier may allow it again */
     try{await loadJS(`assets/${id}.js?v=${window.V}`)}catch(e){return false}
     const S=SCENES[id][this.view],im=new Image();im.src=`assets/${id}-${this.view}.webp?v=${window.V}`;
     const z=new Image();z.src=S.depth;
     await Promise.all([im.decode().catch(()=>{}),z.decode().catch(()=>{}),loadSprite(this.view)]);
     if(tok!==this.tok)return false;
-    this.clear();this.pins.innerHTML="";this.id=id;this.S=S;this.unit=S.unit;this.zimg=z;this.uploaded=null;
+    this.clear();this.pins.innerHTML="";this.id=id;this.S=S;this.unit=S.unit;this.zimg=z;this.zd=undefined;this.uploaded=null;
     this.img.src=im.src;this.layout();await new Promise(r=>requestAnimationFrame(r));
     this.el.classList.remove("off");this.kick();return true;
   }
@@ -122,7 +123,7 @@ class Stage{
     Object.assign(this.el.style,{width:w+"px",height:H+"px",left:left+"px",top:top+"px"});
     this.cssW=w;const dpr=Math.min(devicePixelRatio||1,2),s=Math.min(dpr,2300/w);
     const bw=Math.round(w*s),bh=Math.round(H*s);
-    if(this.cv.width!==bw||this.cv.height!==bh){this.cv.width=bw;this.cv.height=bh}
+    if(this.g2)this.box=null;else if(this.cv.width!==bw||this.cv.height!==bh){this.cv.width=bw;this.cv.height=bh}
     this.kick();
   }
   setZoom(z,ax,ay){
@@ -131,10 +132,10 @@ class Stage{
     const u=(ax-r.left)/r.width,v=(ay-r.top)/r.height;this.zoom=z;this.layout();
     const q=this.el.getBoundingClientRect();this.px+=ax-(q.left+u*q.width);this.py+=ay-(q.top+v*q.height);this.layout();
   }
-  clear(){this.arcs=[];this.puffs=[];this.kick()}
+  clear(){this.box=null;this.arcs=[];this.puffs=[];this.kick()}
   /* throws: [{from:[x,y]|null, to:[x,y], type, hgt, r, delay, color, dim}] */
   play(list,{instant=false}={}){
-    this.arcs=[];this.puffs=[];const now=performance.now()/1000,still=instant||REDUCED.matches&&this.view!=="top"; /* on the map the throw is what was asked for, so it plays even with reduced motion */
+    this.arcs=[];this.puffs=[];this.box=null;const now=performance.now()/1000,still=instant||this.calm();
     /* throws at the same spot land together, and the smoke opens only when they land */
     const flight=o=>{const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;return clamp(.55+L*.09,.7,1.35)},
       land={},key=o=>o.to.join()+"|"+(o.delay||0);
@@ -156,6 +157,8 @@ class Stage{
   }
   /* CS2 smoke: 144 units radius. Mirage measures 3790 units across its model, Dust 2 about 4260. */
   trueR(){return {mirage:.38,dust2:.34}[this.id]||.36}
+  /* less motion asked by the system: the home page keeps still, on the map the throw is what was clicked for */
+  calm(){return REDUCED.matches&&this.view!=="top"}
   kick(){if(this.on&&!this.raf)this.raf=requestAnimationFrame(t=>this.tick(t))}
   start(){this.on=true;this.layout();this.kick()}
   stop(){this.on=false;cancelAnimationFrame(this.raf);this.raf=0}
@@ -163,8 +166,8 @@ class Stage{
     this.raf=0;if(!this.on||!this.S)return;
     const now=ms/1000,moving=this.arcs.some(a=>now<a.start+a.dur+.1)||this.puffs.some(p=>now<p.t0+1.6);
     /* smooth while something flies, about 30 fps when the smoke only drifts */
-    if(moving||REDUCED.matches||!this.last||ms-this.last>30){this.last=ms;this.draw(now)}
-    if(!document.hidden&&(moving||this.puffs.length&&!REDUCED.matches))this.kick();
+    if(moving||this.calm()||!this.last||ms-this.last>30){this.last=ms;this.draw(now)}
+    if(!document.hidden&&(moving||this.puffs.length&&!this.calm()))this.kick();
   }
   quad(name,verts,A,B,add){
     const gl=this.gl,{pr,u}=this.pr[name];gl.useProgram(pr);
@@ -190,29 +193,105 @@ class Stage{
     }
     return new Float32Array(o);
   }
-  /* the same scene without WebGL */
-  flat(now){
-    const c=this.g2,W=this.cv.width,H=this.cv.height,sp=SPRITES[this.view];c.clearRect(0,0,W,H);c.lineCap=c.lineJoin="round";
-    const px=q=>[q[0]/100*W,q[1]/100*H],size=(q,m)=>this.S.f*m/q[2]*W/4; /* model units -> half size in pixels */
-    const glow=(x,y,R,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R)};
-    for(const p of this.puffs.filter(p=>now>=p.t0).sort((a,b)=>this.at(b.x,b.y)[2]-this.at(a.x,a.y)[2])){
-      const t=now-p.t0,e=1-Math.pow(1-clamp(t/.95,0,1),3);
-      if(p.type==="smoke"&&sp&&sp.img){
-        const q=this.at(p.x,p.y,sp.z*(p.r/sp.r)),[x,y]=px(q),h=size(q,sp.size*(p.r/sp.r)*(.45+.55*e)),n=sp.cols*sp.rows,f=REDUCED.matches?0:(now/sp.sec*n+p.seed)%n,w=sp.img.naturalWidth/sp.cols,k=sp.img.naturalHeight/sp.rows;
-        glow(x,y,h*1.1,"0,0,0",.45*e);
-        const put=(i,a)=>{c.globalAlpha=a;c.drawImage(sp.img,i%sp.cols*w,Math.floor(i/sp.cols)*k,w,k,x-h,y-h,2*h,2*h)},i=Math.floor(f),a=clamp(t/.18,0,1);
-        put(i,a);put((i+1)%n,a*(f-i));c.globalAlpha=1;
-      }else if(p.type!=="smoke"){
-        const q=this.at(p.x,p.y,.15),[x,y]=px(q),h=size(q,p.r*2.6)*(.4+.6*e),b=.55+.45*Math.exp(-t*2.5);c.globalCompositeOperation="lighter";
-        if(p.type==="flash")glow(x,y,h,"255,247,230",b);else{glow(x,y,h,"255,90,20",b*.9);glow(x,y,h*.5,"255,200,90",b*(REDUCED.matches?.8:.8+.12*Math.sin(now*9+p.seed)))}
-        c.globalCompositeOperation="source-over";
+  /* ---- the same scene without WebGL: the effects are frames of the same shaders (assets/fx.js) ---- */
+  /* height map as numbers, so walls cover the effects here too */
+  zat(u,v){
+    if(this.zd===undefined&&this.zimg&&this.zimg.naturalWidth){
+      const c=document.createElement("canvas"),w=c.width=700,h=c.height=Math.round(700*this.S.h/this.S.w),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(this.zimg,0,0,w,h);
+      try{this.zd={w,h,d:x.getImageData(0,0,w,h).data}}catch(e){this.zd=null}
+    }
+    const q=this.zd,C=this.S.c,D=this.S.z;if(!q)return 1e3;
+    const i=(clamp(Math.floor(v*q.h),0,q.h-1)*q.w+clamp(Math.floor(u*q.w),0,q.w-1))*4,X=u*2-1,Y=1-v*2;
+    return (D[0]+(D[1]-D[0])*q.d[i]/255-C[0])/(C[1]+C[2]*X+C[3]*Y);
+  }
+  /* the canvas covers only the part of the map where something happens: far less to paint per frame */
+  fit(){
+    const S=this.S,asp=S.w/S.h,sp=SPRITES[this.view],b=[100,100,0,0],add=(x,y,m)=>{b[0]=Math.min(b[0],x-m);b[1]=Math.min(b[1],y-m*asp);b[2]=Math.max(b[2],x+m);b[3]=Math.max(b[3],y+m*asp)};
+    const half=(z,m)=>S.f*m/z*25; /* model units -> half size in percent of the width */
+    for(const p of this.puffs){
+      const sm=p.type==="smoke",z=sm&&sp?sp.z*(p.r/sp.r):p.type==="molly"?.12:.2,q=this.at(p.x,p.y,z);
+      p.h=half(q[2],sm&&sp?sp.size*(p.r/sp.r):p.r*(p.type==="molly"?2.7:p.type==="he"?3.4:4.2));p.cx=q[0];p.cy=q[1]-(p.type==="molly"?.22*p.h*asp:0);add(p.cx,p.cy,p.h*1.05);
+      if(sm){const o=this.at(p.x,p.y,0),R=p.r*1.45/this.unit,a=this.at(p.x+R,p.y,0),e=this.at(p.x,p.y+R,0);p.sh=[o[0],o[1],Math.hypot(a[0]-o[0],(a[1]-o[1])/asp),Math.hypot(e[0]-o[0],(e[1]-o[1])/asp)];add(o[0],o[1],Math.max(p.sh[2],p.sh[3]))}
+      /* which part of the effect stands behind a wall */
+      p.mask=null;
+      if(sm||p.type==="molly"){
+        const n=96,m=document.createElement("canvas"),x=m.getContext("2d"),im=x.createImageData(n,n);m.width=m.height=n;let all=true;
+        for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+          const a=(i+.5)/n*2-1,c=(j+.5)/n*2-1,u=(p.cx+a*p.h)/100,v=(p.cy+c*p.h*asp)/100,Z=this.zat(u,v);
+          const k=Math.hypot(a,c)/.8,vis=sm?sstep(-.05,.22,Z-(q[2]-p.r*1.2*Math.sqrt(Math.max(0,1-k*k)))+.10):sstep(-.05,.2,Z-q[2]+.5);
+          if(vis<1)all=false;im.data[(j*n+i)*4+3]=vis*255;
+        }
+        if(!all){x.putImageData(im,0,0);p.mask=m}
       }
     }
     for(const a of this.arcs){
-      const h=clamp((now-a.start)/a.dur,0,1);if(h<=0)continue;
-      const n=a.pts.length-1,m=Math.max(1,Math.round(h*n)),col=a.col.map(v=>Math.round(v*255)).join(),u=size(a.pts[0],.054);
-      for(const [w,o] of [[u*5,.18],[Math.max(2,u*2),1]]){c.beginPath();for(let i=0;i<=m;i++)c.lineTo(...px(a.pts[i]));c.strokeStyle=`rgba(${col},${o*(a.dim<1?.3:1)})`;c.lineWidth=w;c.stroke()}
-      if(h<1){const q=a.pts[m],[x,y]=px(q);glow(x,y,size(q,.36),"255,250,240",1)}
+      for(const q of a.pts)add(q[0],q[1],1.6);for(const q of a.fl)add(q[0],q[1],1);
+      a.vis=a.pts.map((q,i)=>sstep(-.10,.02,this.zat(q[0]/100,q[1]/100)-q[2]+.04)*clamp(i/a.pts.length/.02,0,1));
+      a.fvis=a.fl.map((q,i)=>sstep(.10,.02,Math.abs(this.zat(q[0]/100,q[1]/100)-q[2]))*sstep(0,.1,i/a.fl.length));
+    }
+    if(b[2]<=b[0])b.splice(0,4,0,0,1,1);
+    const st=this.cv.style,k=this.cssW/100*Math.min(devicePixelRatio||1,1.5),K=Math.min(k,16);
+    st.inset="auto";st.left=b[0]+"%";st.top=b[1]+"%";st.width=b[2]-b[0]+"%";st.height=b[3]-b[1]+"%";
+    this.cv.width=Math.max(1,Math.round((b[2]-b[0])*K));this.cv.height=Math.max(1,Math.round((b[3]-b[1])/asp*K));
+    this.box={x:b[0],y:b[1],k:K,asp};
+    /* flash and HE are pure light: their own canvas adds to the picture instead of covering it */
+    const need=this.puffs.some(p=>p.type==="he"||p.type==="flash");
+    if(need){if(!this.cl){this.cl=document.createElement("canvas");this.cl.style.mixBlendMode="plus-lighter"}
+      if(!this.cl.isConnected)this.cv.before(this.cl);for(const k of ["inset","left","top","width","height"])this.cl.style[k]=st[k];this.cl.width=this.cv.width;this.cl.height=this.cv.height}
+    else if(this.cl)this.cl.remove();
+  }
+  flat(now){
+    if(!this.box)this.fit();
+    const c=this.g2,{x:bx,y:by,k:K,asp}=this.box,sp=SPRITES[this.view],X=v=>(v-bx)*K,Y=v=>(v-by)/asp*K;
+    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";c.clearRect(0,0,this.cv.width,this.cv.height);
+    const lit=this.cl&&this.cl.isConnected?this.cl.getContext("2d"):null;if(lit)lit.clearRect(0,0,this.cl.width,this.cl.height);
+    /* one sheet of frames; the size used on screen is kept ready, so nothing is rescaled while it plays */
+    const sheet=(o,im,cols,rows,d)=>{d=Math.min(Math.ceil(d/16)*16,Math.round(im.naturalWidth/cols));if(!o.sh||o.shd!==d){const q=o.sh=document.createElement("canvas");q.width=d*cols;q.height=d*rows;q.getContext("2d").drawImage(im,0,0,d*cols,d*rows);o.shd=d}return o.sh};
+    const L=this.lay||(this.lay=document.createElement("canvas")),l=L.getContext("2d");
+    /* frames i and j mixed by m, cut by the mask, at the puff's place */
+    const put=(p,sh,cols,d,i,j,m,h,alpha,light,bloom)=>{
+      const D=Math.max(2,Math.ceil(2*h*K)),f=(n,a)=>{l.globalAlpha=a;l.drawImage(sh,n%cols*d,Math.floor(n/cols)*d,d,d,0,0,D,D)};
+      if(L.width!==D||L.height!==D)L.width=L.height=D;else{l.globalCompositeOperation="source-over";l.clearRect(0,0,D,D)}
+      /* weights that add up to one, as in the shader */
+      l.globalCompositeOperation="lighter";f(i,1-m);if(m>.01)f(j,m);l.globalAlpha=1;l.globalCompositeOperation="destination-in";
+      if(p.mask){const s=h/p.h;l.drawImage(p.mask,48*(1-s),48*(1-s),96*s,96*s,0,0,D,D)}
+      if(bloom<1){const g=l.createRadialGradient(D/2,D/2,0,D/2,D/2,D/2);for(let n=0;n<=8;n++){const q=n/8/.8;g.addColorStop(n/8,`rgba(0,0,0,${sstep(q*.9-.25,q*.9+.05,bloom*1.35)})`)}l.fillStyle=g;l.fillRect(0,0,D,D)}
+      const o=light&&lit||c;o.globalAlpha=alpha;o.globalCompositeOperation=o===lit?"lighter":"source-over";o.drawImage(L,X(p.cx-h),Y(p.cy)-h*K);o.globalAlpha=1;o.globalCompositeOperation="source-over"};
+    const live=this.puffs.filter(p=>now>=p.t0).sort((a,b)=>this.at(b.x,b.y)[2]-this.at(a.x,a.y)[2]);
+    for(const p of live)if(p.sh&&sp){
+      const [x,y,rx,ry]=p.sh,k=.62*sstep(0,.8,now-p.t0),g=c.createRadialGradient(0,0,0,0,0,1);
+      for(const [n,a] of [[.35,1],[.52,.84],[.675,.5],[.83,.16],[1,0]])g.addColorStop(n,`rgba(0,0,0,${k*a})`);
+      c.setTransform(rx*K,0,0,ry*K,X(x),Y(y));c.fillStyle=g;c.fillRect(-1,-1,2,2);c.setTransform(1,0,0,1,0,0);
+    }
+    /* a line that is hidden where walls stand in front; tail = fades out before the landing point */
+    const line=(P,vis,h,w,rgb,a,op,tail)=>{
+      const n=P.length-1,A=P[0],B=P[n],ax=X(A[0]),ay=Y(A[1]),dx=X(B[0])-ax,dy=Y(B[1])-ay,LL=dx*dx+dy*dy||1,g=c.createLinearGradient(ax,ay,ax+dx,ay+dy);
+      for(let i=0;i<=n;i++){const t=i/n,e=vis[i]*(tail?1-sstep(1-tail,1-tail*.35,t):1);g.addColorStop(clamp(((X(P[i][0])-ax)*dx+(Y(P[i][1])-ay)*dy)/LL,0,1),`rgba(${rgb},${a*e})`)}
+      c.beginPath();c.moveTo(ax,ay);const m=h*n;for(let i=1;i<=Math.floor(m);i++)c.lineTo(X(P[i][0]),Y(P[i][1]));
+      if(m<n){const i=Math.floor(m),f=m-i;c.lineTo(X(P[i][0]+(P[i+1][0]-P[i][0])*f),Y(P[i][1]+(P[i+1][1]-P[i][1])*f))}
+      c.lineJoin="round";c.lineCap="butt";c.globalCompositeOperation=op;c.strokeStyle=g;c.lineWidth=w;c.stroke();c.globalCompositeOperation="source-over"};
+    const wide=(q,m)=>this.S.f*m/q[2]*50*K*2; /* half width in model units -> full width in pixels */
+    const rgb=v=>v.map(n=>Math.round(clamp(n,0,1)*255)).join();
+    for(const a of this.arcs){const h=clamp((now-a.start)/a.dur,0,1);if(h>0)for(const [w,o] of [[.8,.03],[.5,.05],[.22,.07]])line(a.fl,a.fvis,h,wide(a.fl[0],.13)*w,rgb(a.col),o*a.dim,"lighter")}
+    for(const p of live){
+      const t=now-p.t0;
+      if(p.type==="smoke"){
+        if(!sp||!sp.img)continue;
+        const g=1-Math.pow(1-clamp(t/.95,0,1),3),n=sp.cols*sp.rows,f=this.calm()?0:(now/sp.sec*n+p.seed)%n,i=Math.floor(f),sh=sheet(sp,sp.img,sp.cols,sp.rows,2*p.h*K);
+        put(p,sh,sp.cols,sp.shd,i,(i+1)%n,f-i,p.h*(.45+.55*g),clamp(t/.18,0,1),false,g);
+      }else{
+        const F=typeof FX!=="undefined"&&FX[p.type];if(!F||!F.img)continue;
+        const N=F.in+F.loop,T=t-F.inSec;let i,j,m;
+        if(T<0){const f=Math.sqrt(t/F.inSec)*F.in; /* more frames where it changes fastest */i=Math.floor(f);j=i+1;m=f-i}else{const f=T%F.loopSec/F.loopSec*F.loop;i=Math.floor(f);m=f-i;j=F.in+(i+1)%F.loop;i+=F.in}
+        put(p,sheet(F,F.img,F.cols,Math.ceil(N/F.cols),2*p.h*K),F.cols,F.shd,i,j,m,p.h,1,p.type!=="molly",1);
+      }
+    }
+    for(const a of this.arcs){
+      const h=clamp((now-a.start)/a.dur,0,1);if(h<=0)continue;const tail=h<1?0:a.land,q=a.pts[0],o=a.dim<1?.3:1,C=[a.col[0],a.col[1]+.1,a.col[2]+.12],mix=k=>rgb([1,.93,.86].map((v,i)=>C[i]+(v-C[i])*k));
+      for(const [w,e] of [[.8,.03],[.55,.06],[.3,.09]])line(a.pts,a.vis,h,wide(q,.15)*w,rgb(a.col),e*a.dim,"lighter",tail);
+      const w=Math.max(wide(q,.027),2)*.86;line(a.pts,a.vis,h,w,mix(.25),o,"source-over",tail);line(a.pts,a.vis,h,w*.6,mix(.55),o,"source-over",tail);
+      if(h<1){const n=a.pts.length-1,f=h*n,i=Math.floor(f),e=a.pts[i],d=a.pts[i+1],x=X(e[0]+(d[0]-e[0])*(f-i)),y=Y(e[1]+(d[1]-e[1])*(f-i)),R=wide(e,.16)/2,g=c.createRadialGradient(x,y,0,x,y,R);
+        g.addColorStop(0,"rgba(255,247,230,1)");g.addColorStop(.42,"rgba(255,247,230,.95)");g.addColorStop(.7,"rgba(255,247,230,.32)");g.addColorStop(1,"rgba(255,247,230,0)");c.globalCompositeOperation="lighter";c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R);c.globalCompositeOperation="source-over"}
     }
   }
   draw(now){
@@ -233,7 +312,7 @@ class Stage{
     for(const p of live){
       const t=now-p.t0;
       if(p.type==="smoke"&&sp){
-        const g=1-Math.pow(1-clamp(t/.95,0,1),3),s=sp.size*(p.r/sp.r)*(.45+.55*g),k=sp.cols*sp.rows,fr=REDUCED.matches?0:((now/sp.sec*k+p.seed)%k);
+        const g=1-Math.pow(1-clamp(t/.95,0,1),3),s=sp.size*(p.r/sp.r)*(.45+.55*g),k=sp.cols*sp.rows,fr=this.calm()?0:((now/sp.sec*k+p.seed)%k);
         this.quad("smoke",this.board(p.x,p.y,sp.z*(p.r/sp.r),s),[fr,sp.cols,sp.rows,p.r*1.2*g],[g,clamp(t/.18,0,1),0,0]);
       }else if(p.type==="molly"){const g=1-Math.pow(1-clamp(t/.7,0,1),2);this.quad("fire",this.board(p.x,p.y,.12,p.r*2.7,.22),[0,0,0,0],[g*.98,clamp(t/.15,0,1),0,0])}
       else if(p.type==="flash"||p.type==="he")this.quad("burst",this.board(p.x,p.y,.2,p.r*(p.type==="he"?3.4:4.2)),[t<0?0:Math.min(t,90),p.type==="he"?1:0,0,0],[0,1,0,0]);
@@ -247,6 +326,10 @@ class Stage{
         this.quad("burst",new Float32Array(o),[.05,0,0,0],[0,.8,0,0])}
     }
   }
+}
+async function loadFX(){
+  await loadJS(`assets/fx.js?v=${window.V}`).catch(()=>{});if(typeof FX==="undefined")return;
+  for(const k in FX)if(!FX[k].img){const i=new Image();i.src=FX[k].src;await i.decode().catch(()=>{});FX[k].img=i}
 }
 async function loadSprite(view){
   await loadJS(`assets/smoke-${view}.js?v=${window.V}`).catch(()=>{});const s=SPRITES[view];if(!s||s.img)return;
