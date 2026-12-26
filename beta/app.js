@@ -191,7 +191,7 @@ async function drawHero(m){
 async function openMap(m,idx){
   const same=st.map===m&&st.view==="map";st.map=m;document.title=`${m.name}, CS2 Utility Library Beta`;
   st.sel=null;st.grp=null;st.toLearn=false;
-  if(!same){mapStage.zoom=1;st.side="all"}st.level="";
+  if(!same){mapStage.zoom=1;st.side="all";st.roof=false}st.level="";
   let l=st.want;st.want=null;
   if(!l&&idx)l=idx[0]==="c"?combosOf(m)[+idx.slice(1)]:m.lineups[+idx];
   if(l){st.sel=l;st.type=l.points?"combo":l.type;if(st.side!=="all")st.side=sideOf(l)}
@@ -199,7 +199,7 @@ async function openMap(m,idx){
     st.type=st.wantType||(Object.keys(TYPES).find(t=>m.lineups.some(l=>l.type===t))||"smoke");pickFirst();
   }
   st.wantType=null;show("map");drawPanel();mtools();
-  if(await mapStage.load(m.id)&&st.map===m&&st.view==="map"){drawPins();fly()}
+  if(await mapStage.load(m.id,"",st.roof)&&st.map===m&&st.view==="map"){drawPins();fly()}
 }
 /* ---------- the level under the map: a model of its own, with only the lineups thrown from there or landing there ---------- */
 const LOW=["mirage","nuke"];
@@ -217,12 +217,18 @@ const isLow=(m,l)=>!l.points&&!!(lowTo(m,l)||lowFrom(m,l));
 const above=(low,x,y)=>st.level&&!low&&x!=null?mapStage.floor(+x,+y,true):undefined;
 const levelOk=l=>!st.level||isLow(st.map,l);
 async function setLevel(v,keep){
-  if(st.level===v)return;const m=st.map;st.level=v;st.grp=null; /* same place, size and zoom: only the picture changes */
+  if(st.level===v)return;const m=st.map;st.level=v;st.grp=null;if(v)st.roof=false; /* same place, size and zoom: only the picture changes */
   if(!keep&&v&&!(st.sel&&isLow(m,st.sel))){ /* nothing underground picked yet: show the first lineup from there */
     const f=m.lineups.find(l=>l.type===st.type&&sideOk(l)&&isLow(m,l))||m.lineups.find(l=>sideOk(l)&&isLow(m,l))||m.lineups.find(l=>isLow(m,l));
     st.toLearn=false;st.sel=f||null;if(f){st.type=f.type;if(!sideOk(f))st.side="all"}else if(st.type==="combo")st.type="smoke";
   }
-  drawNav();drawPanel();mtools();if(await mapStage.load(m.id,v)&&st.map===m&&st.view==="map"){drawPins();fly()}
+  drawNav();drawPanel();mtools();if(await mapStage.load(m.id,v,st.roof)&&st.map===m&&st.view==="map"){drawPins();fly()}
+}
+/* ---------- roofs on: the whole map from above as in the game, over the same scene, so pins and throws stay where they are ---------- */
+const ROOFS=["mirage","dust2","nuke"];
+async function setRoof(v){
+  const m=st.map;st.roof=v;if(v&&st.level){await setLevel("",true);return}
+  mtools();if(await mapStage.load(m.id,st.level,v)&&st.map===m&&st.view==="map"){drawPins();fly()}
 }
 const sideOk=l=>st.side==="all"||sideOf(l)===st.side;
 const items=()=>st.type==="combo"?combosOf(st.map).filter(sideOk):st.map.lineups.filter(l=>l.type===st.type&&sideOk(l)&&levelOk(l)&&(!st.toLearn||!isLearned(st.map,l)));
@@ -278,6 +284,7 @@ function mtools(){
   [["","Upper"],["low","Lower"]].forEach(([v,x])=>{const b=btn("",x,()=>setLevel(v),v?"Show the underground level":"Show the main level");b.setAttribute("aria-pressed",st.level===v);L.append(b)});
   t.innerHTML="";t.append(classicLink("ph"));
   t.append(btn("sq",ic("minus"),()=>mapStage.setZoom(mapStage.zoom/1.5),"Zoom out"),btn("sq",ic("plus"),()=>mapStage.setZoom(mapStage.zoom*1.5),"Zoom in"));
+  if(st.view==="map"&&ROOFS.includes(m.id)){const b=btn("","Roofs",()=>setRoof(!st.roof),"Show or hide the roofs");b.setAttribute("aria-pressed",!!st.roof);t.append(b)}
   if(st.view==="map"&&calloutsOf(m)){
     const b=btn("","Callouts",()=>{S.callouts=!S.callouts;save();b.setAttribute("aria-pressed",!!S.callouts);drawPins()});b.setAttribute("aria-pressed",!!S.callouts);t.append(b)}
 }

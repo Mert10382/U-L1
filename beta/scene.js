@@ -91,17 +91,18 @@ class Stage{
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
     for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
   /* level: "" = the main map, "low" = the part under it (Nuke, Mirage's Under), a scene of its own */
-  async load(id,level=""){
+  async load(id,level="",roof=false){
     const tok=this.tok=(this.tok||0)+1;
-    if(this.id===id&&this.level===level&&this.S)return true;
+    if(this.id===id&&this.level===level&&this.S&&!!this.roof===!!roof)return true;
     if(this.id!==id)this.el.classList.add("off");if(this.g2)this.fresh(); /* a browser that refused WebGL earlier may allow it again */
     try{await loadJS(`assets/${id}.js?v=${window.V}`)}catch(e){return false}
     if(level&&!SCENES[id][level])level="";
-    const S=SCENES[id][level||this.view],im=new Image();im.src=`assets/${id}-${level||this.view}.webp?v=${window.V}`;
+    roof=!!(roof&&!level&&SCENES[id].roof); /* the same scene with another picture: every covered place covered */
+    const S=SCENES[id][level||this.view],im=new Image();im.src=`assets/${id}-${roof?"roof":level||this.view}.webp?v=${window.V}`;
     const z=new Image();z.src=S.depth;
     await Promise.all([im.decode().catch(()=>{}),z.decode().catch(()=>{}),loadSprite(this.view)]);
     if(tok!==this.tok)return false;
-    this.clear();this.pins.innerHTML="";this.id=id;this.level=level;this.S=S;this.unit=S.unit;this.zimg=z;this.zd=undefined;this.uploaded=null;
+    this.clear();this.pins.innerHTML="";this.id=id;this.level=level;this.roof=roof;this.S=S;this.unit=S.unit;this.zimg=z;this.zd=undefined;this.uploaded=null;
     this.img.src=im.src;this.layout();await new Promise(r=>requestAnimationFrame(r));
     this.el.classList.remove("off");this.kick();return true;
   }

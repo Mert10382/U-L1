@@ -117,10 +117,35 @@ const CALLOUTS={
     ["Goose", 78.7, 6.0, 13, 0],
     ["T Spawn", 38.3, 89.1, 13, 0, true],
     ["CT Spawn", 60.4, 19.4, 13, 0, true]
-  ]
+  ],
+  /* names and places from the game's own place list */
+  nuke:[
+    ["T Spawn", 13.5, 53.0, "m", 0],
+    ["Lobby", 46.6, 53.0, "m", 0],
+    ["Vending", 46.5, 47.4, "xs", 0],
+    ["Trophy", 50.2, 46.4, "xs", 0],
+    ["Control", 50.3, 41.4, "s", 0],
+    ["Ramp", 57.2, 37.4, "m", 0],
+    ["Admin", 63.8, 41.2, "s", 0],
+    ["Squeaky", 48.4, 57.7, "s", 0],
+    ["Hut", 53.4, 53.8, "s", 0],
+    ["A Site", 57.4, 55.4, "l", 0],
+    ["Rafters", 56.4, 46.3, "s", 0],
+    ["Heaven / Hell", 65.5, 46.3, "xs", 0],
+    ["Locker", 65.2, 49.8, "xs", 0],
+    ["Mini", 57.5, 63.2, "s", 0],
+    ["Silo", 49.4, 63.4, "m", 0],
+    ["Blue", 42.5, 58.8, "s", -88],
+    ["Red", 57.0, 73.0, "s", 0],
+    ["Outside", 58.5, 67.4, "l", 0],
+    ["Yard", 69.5, 54.5, "s", 0],
+    ["Garage", 73.6, 67.4, "m", 0],
+    ["Secret", 67.8, 73.0, "s", 0],
+    ["CT Spawn", 88.0, 47.4, "m", 0],
+  ],
 };
 /* names on the underground level */
 const CALLOUTS_LOW={
   mirage:[["Under",41.2,31.5,17,-90],["Back Alley\nStairs",50.5,21.1,14,-12],["Mid Stairs",41,42.4,12,0]],
-  nuke:[["Ramp",57.1,34.3,16,0],["B Site",57.1,49.5,20,0],["Control\nRoom",65.6,48,12,0],["Decon",64.0,54,12,0],["Tunnels",58.6,64.4,14,0],["Secret",67.5,67.3,15,0]]
+  nuke:[["Ramp",57.1,34.3,16,0],["B Site",57.1,49.5,20,0],["Observation",65.6,47.8,11,0],["Decon",50.6,60.4,12,0],["Tunnels",59.6,64.4,14,0],["Secret",67.5,67.3,15,0]]
 };
