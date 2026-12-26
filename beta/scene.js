@@ -170,8 +170,8 @@ class Stage{
     });
     this.kick();
   }
-  /* CS2 smoke: 144 units radius. Mirage measures 4137 units across its model (fitted to the game's nav mesh), Dust 2 about 4260. */
-  trueR(){return {mirage:.348,dust2:.34}[this.id]||.36}
+  /* CS2 smoke: 144 units radius. Mirage measures 4137 units across its model (fitted to the game's nav mesh), Dust 2 is fitted the same way. */
+  trueR(){return {mirage:.348,dust2:.333}[this.id]||.36}
   /* less motion asked by the system: the home page keeps still, on the map the throw is what was clicked for */
   /* HE: reaches 350 units (m_flRange in the game's weapons.vdata) against 144 for a smoke; the shader draws the ring at .82 */
   heR(p){return p.r*350/144/.82}
