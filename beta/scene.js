@@ -137,7 +137,7 @@ class Stage{
   play(list,{instant=false}={}){
     this.arcs=[];this.puffs=[];this.box=null;const now=performance.now()/1000,still=instant||this.calm();
     /* throws at the same spot land together, and the smoke opens only when they land */
-    const flight=o=>{const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;return clamp(.38+L*.063,.5,.95)},
+    const flight=o=>{const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;return clamp(.44+L*.072,.575,1.09)},
       land={},key=o=>o.to.join()+"|"+(o.delay||0);
     list.forEach(o=>{if(o.from)land[key(o)]=Math.max(land[key(o)]||0,flight(o))});
     list.forEach((o,i)=>{
