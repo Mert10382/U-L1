@@ -174,11 +174,7 @@ function drawDock(){
     const b=btn(n?"":"no",`<span class="pic"><img src="assets/${m.id}-dock.webp?v=${window.V}" alt="" onerror="this.remove()"></span><span class="n"><span>${esc(m.name)}</span><span>${n||(m.new?"New":"")}</span></span>`,()=>{if(st.hero===m)go("#/"+m.id);else drawHero(m)});
     b.setAttribute("aria-pressed",st.hero===m);b._m=m;d.append(b)});
 }
-/* page colors that go with the map model (style.css, "map themes") */
-const THEMES={mirage:"#301f17"};
-function theme(m){const c=THEMES[m.id];if(c)document.body.dataset.theme=m.id;else delete document.body.dataset.theme;$("meta[name=theme-color]").content=c||"#07080a"}
 async function drawHero(m){
-  theme(m);
   st.hero=m;document.querySelectorAll("#dock button").forEach(b=>{const on=b._m===m;b.setAttribute("aria-pressed",on);if(on&&innerWidth<=1240)b.scrollIntoView({block:"nearest",inline:"center"})});
   const n=m.lineups.length,c=combosOf(m),k=learnedN(m),h=$("#hero");
   h.innerHTML=`<h1 class="${m.name.length>8?"long":""}">${esc(m.name)}</h1><p>${n?`${n} lineup${n>1?"s":""}${c.length?`, ${c.length} combo${c.length>1?"s":""}`:""}`:"No lineups yet"}</p>`;
@@ -193,7 +189,7 @@ async function drawHero(m){
 
 /* ================= map ================= */
 async function openMap(m,idx){
-  const same=st.map===m&&st.view==="map";st.map=m;theme(m);document.title=`${m.name}, CS2 Utility Library Beta`;
+  const same=st.map===m&&st.view==="map";st.map=m;document.title=`${m.name}, CS2 Utility Library Beta`;
   st.sel=null;st.grp=null;st.toLearn=false;
   if(!same){mapStage.zoom=1;st.side="all"}
   let l=st.want;st.want=null;
@@ -432,7 +428,7 @@ function dailyList(){
   return weighted(all,5,"normal",seeded("cs2ul-daily-"+today())).map((x,i)=>({...x,mode:md[i]==="spot"&&!spotOk(x.m,x.l,"normal")?"mc":md[i]}));
 }
 function quizTimerStop(){clearInterval(QT);QT=0}
-function qStageIdle(m){theme(m);mapStage.zoom=1;mapStage.load(m.id).then(ok=>{if(ok&&st.view==="quiz"&&!Q){mapStage.pins.innerHTML="";mapStage.play([])}})}
+function qStageIdle(m){mapStage.zoom=1;mapStage.load(m.id).then(ok=>{if(ok&&st.view==="quiz"&&!Q){mapStage.pins.innerHTML="";mapStage.play([])}})}
 function openQuiz(){
   Q=null;st.map=MAPS.find(m=>m.id===QS.map)||(st.map&&st.map.lineups.length?st.map:MAPS.find(m=>m.lineups.length))||MAPS[0];
   document.title="Mini Quiz, CS2 Utility Library Beta";show("quiz");mtools();quizSetup();
@@ -476,7 +472,7 @@ async function quizAsk(){
     b.append(el("h2",null,`Where does this ${what} land?`),el("p",null,mode==="mc"?"Pick the name. Click the video to watch again.":"Click the spot on the map. Click the video to watch again."));
     if(mode==="mc"){Q.opts=choices(m,l).map(o=>{const x=btn("opt",esc(L(o.title)),()=>answer({pick:o,b:x}));x._l=o;b.append(x);return x})}
   }
-  theme(m);if(mapStage.id!==m.id)mapStage.zoom=1;
+  if(mapStage.id!==m.id)mapStage.zoom=1;
   await mapStage.load(m.id);if(q!==Q||st.view!=="quiz"||Q.list[Q.i].l!==l)return;
   mapStage.pins.innerHTML="";mapStage.play([]);mapStage.layout();
   if(mode==="pin")document.body.classList.add("aim");else document.body.classList.remove("aim");
