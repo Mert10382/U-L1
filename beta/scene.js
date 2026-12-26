@@ -61,10 +61,16 @@ class Stage{
     this.img=new Image();this.img.alt="";this.img.draggable=false;
     this.cv=document.createElement("canvas");this.pins=document.createElement("div");this.pins.className="pins";
     this.el.append(this.img,this.cv,this.pins);wrap.appendChild(this.el);
-    this.initGL();
-    this.cv.addEventListener("webglcontextlost",e=>{e.preventDefault();this.gl=null});
-    this.cv.addEventListener("webglcontextrestored",()=>{this.initGL();this.uploaded=null;this.sprite=null;this.kick()});
-    this.on=false;
+    this.on=false;this.setup();
+  }
+  /* WebGL draws the throws and smokes. Where the browser has none (graphics acceleration off, driver trouble) a plain canvas does it. */
+  setup(){
+    const cv=this.cv;this.g2=null;this.uploaded=null;this.sprite=null;this.initGL();
+    if(!this.gl){this.g2=cv.getContext("2d");return}
+    cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(cv!==this.cv)return;this.gl=null;
+      /* the browser usually gives it back at once; if not, start over on a new canvas */
+      this.lost=setTimeout(()=>{if(cv!==this.cv||this.gl)return;const n=document.createElement("canvas");n.width=cv.width;n.height=cv.height;cv.replaceWith(n);this.cv=n;this.setup();this.kick()},800)});
+    cv.addEventListener("webglcontextrestored",()=>{if(cv!==this.cv)return;clearTimeout(this.lost);this.initGL();this.uploaded=null;this.sprite=null;this.kick()});
   }
   initGL(){
     const gl=this.gl=this.cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:false});
@@ -128,7 +134,7 @@ class Stage{
   clear(){this.arcs=[];this.puffs=[];this.kick()}
   /* throws: [{from:[x,y]|null, to:[x,y], type, hgt, r, delay, color, dim}] */
   play(list,{instant=false}={}){
-    this.arcs=[];this.puffs=[];const now=performance.now()/1000,still=instant||REDUCED.matches;
+    this.arcs=[];this.puffs=[];const now=performance.now()/1000,still=instant||REDUCED.matches&&this.view!=="top"; /* on the map the throw is what was asked for, so it plays even with reduced motion */
     /* throws at the same spot land together, and the smoke opens only when they land */
     const flight=o=>{const L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;return clamp(.55+L*.09,.7,1.35)},
       land={},key=o=>o.to.join()+"|"+(o.delay||0);
@@ -184,7 +190,33 @@ class Stage{
     }
     return new Float32Array(o);
   }
+  /* the same scene without WebGL */
+  flat(now){
+    const c=this.g2,W=this.cv.width,H=this.cv.height,sp=SPRITES[this.view];c.clearRect(0,0,W,H);c.lineCap=c.lineJoin="round";
+    const px=q=>[q[0]/100*W,q[1]/100*H],size=(q,m)=>this.S.f*m/q[2]*W/4; /* model units -> half size in pixels */
+    const glow=(x,y,R,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R)};
+    for(const p of this.puffs.filter(p=>now>=p.t0).sort((a,b)=>this.at(b.x,b.y)[2]-this.at(a.x,a.y)[2])){
+      const t=now-p.t0,e=1-Math.pow(1-clamp(t/.95,0,1),3);
+      if(p.type==="smoke"&&sp&&sp.img){
+        const q=this.at(p.x,p.y,sp.z*(p.r/sp.r)),[x,y]=px(q),h=size(q,sp.size*(p.r/sp.r)*(.45+.55*e)),n=sp.cols*sp.rows,f=REDUCED.matches?0:(now/sp.sec*n+p.seed)%n,w=sp.img.naturalWidth/sp.cols,k=sp.img.naturalHeight/sp.rows;
+        glow(x,y,h*1.1,"0,0,0",.45*e);
+        const put=(i,a)=>{c.globalAlpha=a;c.drawImage(sp.img,i%sp.cols*w,Math.floor(i/sp.cols)*k,w,k,x-h,y-h,2*h,2*h)},i=Math.floor(f),a=clamp(t/.18,0,1);
+        put(i,a);put((i+1)%n,a*(f-i));c.globalAlpha=1;
+      }else if(p.type!=="smoke"){
+        const q=this.at(p.x,p.y,.15),[x,y]=px(q),h=size(q,p.r*2.6)*(.4+.6*e),b=.55+.45*Math.exp(-t*2.5);c.globalCompositeOperation="lighter";
+        if(p.type==="flash")glow(x,y,h,"255,247,230",b);else{glow(x,y,h,"255,90,20",b*.9);glow(x,y,h*.5,"255,200,90",b*(REDUCED.matches?.8:.8+.12*Math.sin(now*9+p.seed)))}
+        c.globalCompositeOperation="source-over";
+      }
+    }
+    for(const a of this.arcs){
+      const h=clamp((now-a.start)/a.dur,0,1);if(h<=0)continue;
+      const n=a.pts.length-1,m=Math.max(1,Math.round(h*n)),col=a.col.map(v=>Math.round(v*255)).join(),u=size(a.pts[0],.054);
+      for(const [w,o] of [[u*5,.18],[Math.max(2,u*2),1]]){c.beginPath();for(let i=0;i<=m;i++)c.lineTo(...px(a.pts[i]));c.strokeStyle=`rgba(${col},${o*(a.dim<1?.3:1)})`;c.lineWidth=w;c.stroke()}
+      if(h<1){const q=a.pts[m],[x,y]=px(q);glow(x,y,size(q,.36),"255,250,240",1)}
+    }
+  }
   draw(now){
+    if(this.g2&&this.S)return this.flat(now);
     const gl=this.gl;if(!gl||!this.S)return;this.now=now;
     if(!this.uploaded&&this.zimg&&this.zimg.naturalWidth){gl.activeTexture(gl.TEXTURE0);this.tex(this.tZ,this.zimg);this.uploaded=true}
     const sp=SPRITES[this.view];
