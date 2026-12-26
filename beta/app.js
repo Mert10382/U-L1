@@ -284,7 +284,7 @@ function mtools(){
   [["","Upper"],["low","Lower"]].forEach(([v,x])=>{const b=btn("",x,()=>setLevel(v),v?"Show the underground level":"Show the main level");b.setAttribute("aria-pressed",st.level===v);L.append(b)});
   t.innerHTML="";t.append(classicLink("ph"));
   t.append(btn("sq",ic("minus"),()=>mapStage.setZoom(mapStage.zoom/1.5),"Zoom out"),btn("sq",ic("plus"),()=>mapStage.setZoom(mapStage.zoom*1.5),"Zoom in"));
-  if(st.view==="map"&&ROOFS.includes(m.id)){const b=btn("","Roofs",()=>setRoof(!st.roof),"Show or hide the roofs");b.setAttribute("aria-pressed",!!st.roof);t.append(b)}
+  if(st.view==="map"&&ROOFS.includes(m.id)){const b=btn("","Real Map",()=>setRoof(!st.roof),"Show the map as it looks in the game");b.setAttribute("aria-pressed",!!st.roof);t.append(b)}
   if(st.view==="map"&&calloutsOf(m)){
     const b=btn("","Callouts",()=>{S.callouts=!S.callouts;save();b.setAttribute("aria-pressed",!!S.callouts);drawPins()});b.setAttribute("aria-pressed",!!S.callouts);t.append(b)}
 }
