@@ -158,6 +158,8 @@ class Stage{
   /* CS2 smoke: 144 units radius. Mirage measures 3790 units across its model, Dust 2 about 4260. */
   trueR(){return {mirage:.38,dust2:.34}[this.id]||.36}
   /* less motion asked by the system: the home page keeps still, on the map the throw is what was clicked for */
+  /* HE: reaches 350 units (m_flRange in the game's weapons.vdata) against 144 for a smoke; the shader draws the ring at .82 */
+  heR(p){return p.r*350/144/.82}
   calm(){return REDUCED.matches&&this.view!=="top"}
   kick(){if(this.on&&!this.raf)this.raf=requestAnimationFrame(t=>this.tick(t))}
   start(){this.on=true;this.layout();this.kick()}
@@ -210,8 +212,11 @@ class Stage{
     const half=(z,m)=>S.f*m/z*25; /* model units -> half size in percent of the width */
     for(const p of this.puffs){
       const sm=p.type==="smoke",z=sm&&sp?sp.z*(p.r/sp.r):p.type==="molly"?.12:.2,q=this.at(p.x,p.y,z);
-      p.h=half(q[2],sm&&sp?sp.size*(p.r/sp.r):p.r*(p.type==="molly"?2.7:p.type==="he"?3.4:4.2));p.cx=q[0];p.cy=q[1]-(p.type==="molly"?.22*p.h*asp:0);add(p.cx,p.cy,p.h*1.05);
-      if(sm){const o=this.at(p.x,p.y,0),R=p.r*1.45/this.unit,a=this.at(p.x+R,p.y,0),e=this.at(p.x,p.y+R,0);p.sh=[o[0],o[1],Math.hypot(a[0]-o[0],(a[1]-o[1])/asp),Math.hypot(e[0]-o[0],(e[1]-o[1])/asp)];add(o[0],o[1],Math.max(p.sh[2],p.sh[3]))}
+      p.h=half(q[2],sm&&sp?sp.size*(p.r/sp.r):p.r*(p.type==="molly"?2.7:4.2));p.cx=q[0];p.cy=q[1]-(p.type==="molly"?.22*p.h*asp:0);
+      const floor=R=>{const o=this.at(p.x,p.y,0),a=this.at(p.x+R,p.y,0),e=this.at(p.x,p.y+R,0);return [o[0],o[1],Math.hypot(a[0]-o[0],(a[1]-o[1])/asp),Math.hypot(e[0]-o[0],(e[1]-o[1])/asp)]};
+      if(p.type==="he"){const e=floor(this.heR(p)/this.unit);p.cx=e[0];p.cy=e[1];p.h=e[2];p.ky=e[3]/e[2]}
+      add(p.cx,p.cy,p.h*1.05*Math.max(1,p.ky||1));
+      if(sm){p.sh=floor(p.r*1.45/this.unit);add(p.sh[0],p.sh[1],Math.max(p.sh[2],p.sh[3]))}
       /* which part of the effect stands behind a wall */
       p.mask=null;
       if(sm||p.type==="molly"){
@@ -256,7 +261,7 @@ class Stage{
       l.globalCompositeOperation="lighter";f(i,1-m);if(m>.01)f(j,m);l.globalAlpha=1;l.globalCompositeOperation="destination-in";
       if(p.mask){const s=h/p.h;l.drawImage(p.mask,48*(1-s),48*(1-s),96*s,96*s,0,0,D,D)}
       if(bloom<1){const g=l.createRadialGradient(D/2,D/2,0,D/2,D/2,D/2);for(let n=0;n<=8;n++){const q=n/8/.8;g.addColorStop(n/8,`rgba(0,0,0,${sstep(q*.9-.25,q*.9+.05,bloom*1.35)})`)}l.fillStyle=g;l.fillRect(0,0,D,D)}
-      const o=light&&lit||c;o.globalAlpha=alpha;o.globalCompositeOperation=o===lit?"lighter":"source-over";o.drawImage(L,X(p.cx-h),Y(p.cy)-h*K);o.globalAlpha=1;o.globalCompositeOperation="source-over"};
+      const o=light&&lit||c;o.globalAlpha=alpha;o.globalCompositeOperation=o===lit?"lighter":"source-over";if(p.ky)o.drawImage(L,X(p.cx-h),Y(p.cy)-h*p.ky*K,2*h*K,2*h*p.ky*K);else o.drawImage(L,X(p.cx-h),Y(p.cy)-h*K);o.globalAlpha=1;o.globalCompositeOperation="source-over"};
     const live=this.puffs.filter(p=>now>=p.t0).sort((a,b)=>this.at(b.x,b.y)[2]-this.at(a.x,a.y)[2]);
     for(const p of live)if(p.sh&&sp){
       const [x,y,rx,ry]=p.sh,k=.62*sstep(0,.8,now-p.t0),g=c.createRadialGradient(0,0,0,0,0,1);
@@ -315,7 +320,10 @@ class Stage{
         const g=1-Math.pow(1-clamp(t/.95,0,1),3),s=sp.size*(p.r/sp.r)*(.45+.55*g),k=sp.cols*sp.rows,fr=this.calm()?0:((now/sp.sec*k+p.seed)%k);
         this.quad("smoke",this.board(p.x,p.y,sp.z*(p.r/sp.r),s),[fr,sp.cols,sp.rows,p.r*1.2*g],[g,clamp(t/.18,0,1),0,0]);
       }else if(p.type==="molly"){const g=1-Math.pow(1-clamp(t/.7,0,1),2);this.quad("fire",this.board(p.x,p.y,.12,p.r*2.7,.22),[0,0,0,0],[g*.98,clamp(t/.15,0,1),0,0])}
-      else if(p.type==="flash"||p.type==="he")this.quad("burst",this.board(p.x,p.y,.2,p.r*(p.type==="he"?3.4:4.2)),[t<0?0:Math.min(t,90),p.type==="he"?1:0,0,0],[0,1,0,0]);
+      else if(p.type==="he"){ // lies on the floor, the ring is the real reach of the blast
+        const R=this.heR(p)/this.unit,o=[];for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.at(p.x+i*R,p.y+j*R,0);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
+        this.quad("burst",new Float32Array(o),[Math.min(t,90),1,0,0],[0,1,0,0]);
+      }else if(p.type==="flash")this.quad("burst",this.board(p.x,p.y,.2,p.r*4.2),[Math.min(t,90),0,0,0],[0,1,0,0]);
     }
     for(const a of this.arcs){
       const h=clamp((now-a.start)/a.dur,0,1);if(h<=0)continue;const e=h<1?0:1;

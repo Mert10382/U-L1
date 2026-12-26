@@ -230,13 +230,13 @@ function drawPins(){
   const co=m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]);
   if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,.42);s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
   const pin=(o)=>{
-    const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>${o.sel&&o.label?`<span class="lab">${esc(o.label)}</span>`:""}`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
-    b.setAttribute("aria-label",o.title);const p=place(b,o.x,o.y);if(p[1]<16||o.low)b.classList.add("up");if(o.low)b.classList.add("low");box.append(b);
+    const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
+    b.setAttribute("aria-label",o.title);place(b,o.x,o.y);box.append(b);
   };
   const tpin=(l,on)=>{const b=btn(`tp ${on?"on":""} ${sideOf(l)==="CT"?"ct":""}`,"<i></i>",e=>{e.stopPropagation();select(l)});b.setAttribute("aria-label",`Throw spot: ${L(l.variant)||L(l.title)}`);place(b,l.throwX,l.throwY,.25);box.append(b)};
   const c=st.sel&&st.sel.points?st.sel:null;
   if(st.type==="combo"){
-    if(c){c.points.forEach((p,i)=>pin({low:c.points.some((o,j)=>j<i&&Math.abs(o.x-p.x)<16&&Math.abs(o.y-p.y)<7),x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,label:L(p.label)||typeName(p.type),title:L(p.label)}));if(hasThrow(c))tpin(c,true)}
+    if(c){c.points.forEach(p=>pin({x:p.x,y:p.y,side:sideOf(c),n:1,sel:true,title:L(p.label)||typeName(p.type)}));if(hasThrow(c))tpin(c,true)}
     return;
   }
   const gs=groups(items()),cur=st.grp?gs.find(g=>g.m.some(l=>st.grp.m.includes(l))):gs.find(g=>g.m.includes(st.sel));
