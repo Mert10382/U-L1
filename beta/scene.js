@@ -104,12 +104,24 @@ class Stage{
     this.el.classList.remove("off");this.kick();return true;
   }
   /* percent x,y + height in model units -> [x%, y%, depth] of the picture */
-  at(x,y,z=0){const m=this.S.m,r=m.map(k=>k[0]*x+k[1]*y+k[2]*z+k[3]);return [(r[0]/r[2]+1)*50,(1-r[1]/r[2])*50,r[2]]}
+  at(x,y,z=0){return this.abs(x,y,z+this.floor(x,y))}
+  /* real floor heights of the map (model units, 0 = main level), where the scene has them */
+  floor(x,y){
+    const g=SCENES[this.id]&&SCENES[this.id].g;if(!g)return 0;
+    if(!g.a){const s=atob(g.d);g.a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)g.a[i]=s.charCodeAt(i)}
+    const n=g.n,i=clamp(Math.floor(x/100*n),0,n-1),j=clamp(Math.floor(y/100*n),0,n-1);return g.lo+(g.hi-g.lo)*g.a[j*n+i]/255;
+  }
+  /* the same with the height counted from the main level */
+  abs(x,y,z=0){const m=this.S.m,r=m.map(k=>k[0]*x+k[1]*y+k[2]*z+k[3]);return [(r[0]/r[2]+1)*50,(1-r[1]/r[2])*50,r[2]]}
   /* picture fraction 0..1 -> percent on the floor */
   inv(u,v){
-    const m=this.S.m,X=u*2-1,Y=1-v*2;
-    const a=m[0][0]-X*m[2][0],b=m[0][1]-X*m[2][1],e=X*m[2][3]-m[0][3],c=m[1][0]-Y*m[2][0],d=m[1][1]-Y*m[2][1],f=Y*m[2][3]-m[1][3],D=a*d-b*c;
-    return {x:(e*d-b*f)/D,y:(a*f-e*c)/D};
+    const m=this.S.m,X=u*2-1,Y=1-v*2,g=(SCENES[this.id]||{}).g;
+    const a=m[0][0]-X*m[2][0],b=m[0][1]-X*m[2][1],c=m[1][0]-Y*m[2][0],d=m[1][1]-Y*m[2][1],D=a*d-b*c;
+    const hit=z=>{const e=X*(m[2][3]+m[2][2]*z)-m[0][3]-m[0][2]*z,f=Y*(m[2][3]+m[2][2]*z)-m[1][3]-m[1][2]*z;return {x:(e*d-b*f)/D,y:(a*f-e*c)/D}};
+    if(!g)return hit(0);
+    /* walk down the line of sight until it meets the floor */
+    for(let z=g.hi;z>g.lo;z-=.01){const p=hit(z);if(this.floor(p.x,p.y)>=z)return p}
+    return hit(g.lo);
   }
   layout(){
     if(!this.S||!this.frame)return;
@@ -142,21 +154,21 @@ class Stage{
     list.forEach(o=>{if(o.from)land[key(o)]=Math.max(land[key(o)]||0,flight(o))});
     list.forEach((o,i)=>{
       const start=still?-99:now+(o.delay||0);const dur=land[key(o)],t0=start+(dur||.15);
-      const r=o.r||this.trueR();
+      const r=o.r||this.trueR(),zp=this.floor(...o.to);
       if(o.from){
         const a=this.at(...o.from),L=Math.hypot(o.from[0]-o.to[0],o.from[1]-o.to[1])*this.unit;
         const hgt=o.hgt||clamp(L*(this.view==="top"?.16:.26),.35,this.view==="top"?1.3:2.1);
-        const n=72,pts=[],fl=[];
+        const n=72,pts=[],fl=[],za=this.floor(...o.from),zb=this.floor(...o.to);
         for(let k=0;k<=n;k++){const t=k/n,x=o.from[0]+(o.to[0]-o.from[0])*t,y=o.from[1]+(o.to[1]-o.from[1])*t;
-          pts.push(this.at(x,y,.25+(.12-.25)*t+4*hgt*t*(1-t)));fl.push(this.at(x,y,.004))}
+          pts.push(this.abs(x,y,za+(zb-za)*t+.25+(.12-.25)*t+4*hgt*t*(1-t)));fl.push(this.at(x,y,.004))}
         this.arcs.push({pts,fl,start,dur,col:o.color||[1,.52,.24],land:o.type==="smoke"?clamp(r*1.05/Math.hypot(L,hgt*2),.03,.4):.01,dim:o.dim?.35:1});
       }
-      if(!o.dim)this.puffs.push({x:o.to[0],y:o.to[1],type:o.type||"smoke",r,t0,seed:i*5.3});
+      if(!o.dim)this.puffs.push({z:zp,x:o.to[0],y:o.to[1],type:o.type||"smoke",r,t0,seed:i*5.3});
     });
     this.kick();
   }
-  /* CS2 smoke: 144 units radius. Mirage measures 3790 units across its model, Dust 2 about 4260. */
-  trueR(){return {mirage:.38,dust2:.34}[this.id]||.36}
+  /* CS2 smoke: 144 units radius. Mirage measures 4137 units across its model (fitted to the game's nav mesh), Dust 2 about 4260. */
+  trueR(){return {mirage:.348,dust2:.34}[this.id]||.36}
   /* less motion asked by the system: the home page keeps still, on the map the throw is what was clicked for */
   /* HE: reaches 350 units (m_flRange in the game's weapons.vdata) against 144 for a smoke; the shader draws the ring at .82 */
   heR(p){return p.r*350/144/.82}
@@ -213,7 +225,7 @@ class Stage{
     for(const p of this.puffs){
       const sm=p.type==="smoke",z=sm&&sp?sp.z*(p.r/sp.r):p.type==="molly"?.12:.2,q=this.at(p.x,p.y,z);
       p.h=half(q[2],sm&&sp?sp.size*(p.r/sp.r):p.r*(p.type==="molly"?2.7:4.2));p.cx=q[0];p.cy=q[1]-(p.type==="molly"?.22*p.h*asp:0);
-      const floor=R=>{const o=this.at(p.x,p.y,0),a=this.at(p.x+R,p.y,0),e=this.at(p.x,p.y+R,0);return [o[0],o[1],Math.hypot(a[0]-o[0],(a[1]-o[1])/asp),Math.hypot(e[0]-o[0],(e[1]-o[1])/asp)]};
+      const floor=R=>{const o=this.abs(p.x,p.y,p.z),a=this.abs(p.x+R,p.y,p.z),e=this.abs(p.x,p.y+R,p.z);return [o[0],o[1],Math.hypot(a[0]-o[0],(a[1]-o[1])/asp),Math.hypot(e[0]-o[0],(e[1]-o[1])/asp)]};
       if(p.type==="he"){const e=floor(this.heR(p)/this.unit);p.cx=e[0];p.cy=e[1];p.h=e[2];p.ky=e[3]/e[2]}
       add(p.cx,p.cy,p.h*1.05*Math.max(1,p.ky||1));
       if(sm){p.sh=floor(p.r*1.45/this.unit);add(p.sh[0],p.sh[1],Math.max(p.sh[2],p.sh[3]))}
@@ -310,7 +322,7 @@ class Stage{
     const live=this.puffs.filter(p=>now>=p.t0).sort((a,b)=>this.at(b.x,b.y)[2]-this.at(a.x,a.y)[2]);
     for(const p of live)if(p.type==="smoke"&&sp){ // contact shadow, lying on the floor
       const g=sstep(0,.8,now-p.t0),R=p.r*1.45/this.unit,o=[];
-      for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.at(p.x+i*R,p.y+j*R,0);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
+      for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.abs(p.x+i*R,p.y+j*R,p.z);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
       this.quad("shadow",new Float32Array(o),[0,0,0,0],[0,.62*g,0,0]);
     }
     for(const a of this.arcs){const h=clamp((now-a.start)/a.dur,0,1);if(h<=0)continue;this.quad("floor",this.ribbon(a.fl,.13),[h,0,0,0],[...a.col,.16*a.dim])}
@@ -321,7 +333,7 @@ class Stage{
         this.quad("smoke",this.board(p.x,p.y,sp.z*(p.r/sp.r),s),[fr,sp.cols,sp.rows,p.r*1.2*g],[g,clamp(t/.18,0,1),0,0]);
       }else if(p.type==="molly"){const g=1-Math.pow(1-clamp(t/.7,0,1),2);this.quad("fire",this.board(p.x,p.y,.12,p.r*2.7,.22),[0,0,0,0],[g*.98,clamp(t/.15,0,1),0,0])}
       else if(p.type==="he"){ // lies on the floor, the ring is the real reach of the blast
-        const R=this.heR(p)/this.unit,o=[];for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.at(p.x+i*R,p.y+j*R,0);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
+        const R=this.heR(p)/this.unit,o=[];for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.abs(p.x+i*R,p.y+j*R,p.z);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
         this.quad("burst",new Float32Array(o),[Math.min(t,90),1,0,0],[0,1,0,0]);
       }else if(p.type==="flash")this.quad("burst",this.board(p.x,p.y,.2,p.r*4.2),[Math.min(t,90),0,0,0],[0,1,0,0]);
     }

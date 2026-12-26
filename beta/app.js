@@ -228,7 +228,7 @@ function drawPins(){
   if(!mapStage.S||st.view!=="map"||mapStage.id!==st.map.id)return;
   const box=mapStage.pins,m=st.map;box.innerHTML="";
   const co=m.callouts||(typeof CALLOUTS!=="undefined"&&CALLOUTS[m.id]);
-  if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,.42);s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
+  if(co&&S.callouts)co.forEach(([t,x,y,z,r,hid])=>{if(hid)return;const s=el("span","co");s.textContent=t;place(s,x,y,Math.max(.12,.42-mapStage.floor(x,y)));s.style.fontSize=(typeof z==="number"?z:CO[z]||11)+"px";s.style.setProperty("--r",(r||0)+"deg");box.append(s)});
   const pin=(o)=>{
     const b=btn(`pin ${o.side==="CT"?"ct":""} ${o.n>1?"n":""} ${o.ok?"ok":""} ${o.sel?"sel":""} ${o.dim?"dim":""}`,`<i>${o.n>1&&!o.sel?o.n:""}</i>`,e=>{e.stopPropagation();o.fn&&o.fn()},null);
     b.setAttribute("aria-label",o.title);place(b,o.x,o.y);box.append(b);
