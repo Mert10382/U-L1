@@ -16,13 +16,13 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
 `;
 const FS={
-  /* smoke: v.xy = -1..1 in the sprite, v.z = depth of its centre. uA: frame, columns, rows, radius. uB: bloom, alpha */
+  /* smoke: v.xy = -1..1 in the sprite, v.z = depth of its centre. uA: frame, columns, rows, radius. uB: bloom, alpha, warm light */
   smoke:HEAD+`vec4 fr(float n,vec2 uv){float c=mod(n,uA.y),r=floor(n/uA.y);return texture2D(uT,(vec2(c,r)+clamp(uv,.004,.996))/uA.yz);}
   void main(){vec2 uv=v.xy*.5+.5;float f=floor(uA.x),n=uA.y*uA.z;vec4 c=mix(fr(mod(f,n),uv),fr(mod(f+1.,n),uv),fract(uA.x));
   float q=length(v.xy)/.80,front=v.z-uA.w*sqrt(max(0.,1.-q*q));
   float vis=smoothstep(-.05,.22,sceneZ()-front+.10);
   float grow=smoothstep(q*.9-.25,q*.9+.05,uB.x*1.35);
-  gl_FragColor=c*vis*grow*uB.y;}`,
+  c.rgb=mix(c.rgb,vec3(1.,.91,.79)*c.a,uB.z);gl_FragColor=c*vis*grow*uB.y;}`,
   /* soft shadow under a smoke */
   shadow:HEAD+`void main(){float d=length(v.xy);float k=smoothstep(1.,.35,d)*uB.y;gl_FragColor=vec4(0.,0.,0.,k*smoothstep(.12,.0,abs(sceneZ()-v.z)));}`,
   /* throw line: v.x = across (-1..1), v.y = along (0..1), v.z = depth. uA: head, tail fade, landing radius, glow pass */
@@ -167,6 +167,8 @@ class Stage{
     });
     this.kick();
   }
+  /* maps with an evening sun: how much warm light the smoke takes */
+  warm(){return this.id==="mirage"?.2:0}
   /* CS2 smoke: 144 units radius. Mirage measures 4137 units across its model (fitted to the game's nav mesh), Dust 2 about 4260. */
   trueR(){return {mirage:.348,dust2:.34}[this.id]||.36}
   /* less motion asked by the system: the home page keeps still, on the map the throw is what was clicked for */
@@ -263,7 +265,7 @@ class Stage{
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";c.clearRect(0,0,this.cv.width,this.cv.height);
     const lit=this.cl&&this.cl.isConnected?this.cl.getContext("2d"):null;if(lit)lit.clearRect(0,0,this.cl.width,this.cl.height);
     /* one sheet of frames; the size used on screen is kept ready, so nothing is rescaled while it plays */
-    const sheet=(o,im,cols,rows,d)=>{d=Math.min(Math.ceil(d/16)*16,Math.round(im.naturalWidth/cols));if(!o.sh||o.shd!==d){const q=o.sh=document.createElement("canvas");q.width=d*cols;q.height=d*rows;q.getContext("2d").drawImage(im,0,0,d*cols,d*rows);o.shd=d}return o.sh};
+    const sheet=(o,im,cols,rows,d,wm=0)=>{d=Math.min(Math.ceil(d/16)*16,Math.round(im.naturalWidth/cols));if(!o.sh||o.shd!==d||o.shw!==wm){const q=o.sh=document.createElement("canvas");q.width=d*cols;q.height=d*rows;const x=q.getContext("2d");x.drawImage(im,0,0,d*cols,d*rows);if(wm){x.globalCompositeOperation="source-atop";x.fillStyle=`rgba(255,232,201,${wm})`;x.fillRect(0,0,q.width,q.height)}o.shd=d;o.shw=wm}return o.sh};
     const L=this.lay||(this.lay=document.createElement("canvas")),l=L.getContext("2d");
     /* frames i and j mixed by m, cut by the mask, at the puff's place */
     const put=(p,sh,cols,d,i,j,m,h,alpha,light,bloom)=>{
@@ -278,7 +280,11 @@ class Stage{
     for(const p of live)if(p.sh&&sp){
       const [x,y,rx,ry]=p.sh,k=.62*sstep(0,.8,now-p.t0),g=c.createRadialGradient(0,0,0,0,0,1);
       for(const [n,a] of [[.35,1],[.52,.84],[.675,.5],[.83,.16],[1,0]])g.addColorStop(n,`rgba(0,0,0,${k*a})`);
-      c.setTransform(rx*K,0,0,ry*K,X(x),Y(y));c.fillStyle=g;c.fillRect(-1,-1,2,2);c.setTransform(1,0,0,1,0,0);
+      if(p.mask){ /* walls in front hide the shadow too */
+        const D=Math.max(2,Math.ceil(2*p.h*K));if(L.width!==D||L.height!==D)L.width=L.height=D;else{l.globalCompositeOperation="source-over";l.clearRect(0,0,D,D)}
+        l.globalCompositeOperation="source-over";l.setTransform(rx*K,0,0,ry*K,X(x)-X(p.cx-p.h),Y(y)-Y(p.cy)+p.h*K);l.fillStyle=g;l.fillRect(-1,-1,2,2);l.setTransform(1,0,0,1,0,0);
+        l.globalCompositeOperation="destination-in";l.drawImage(p.mask,0,0,D,D);l.globalCompositeOperation="source-over";c.drawImage(L,X(p.cx-p.h),Y(p.cy)-p.h*K);
+      }else{c.setTransform(rx*K,0,0,ry*K,X(x),Y(y));c.fillStyle=g;c.fillRect(-1,-1,2,2);c.setTransform(1,0,0,1,0,0)}
     }
     /* a line that is hidden where walls stand in front; tail = fades out before the landing point */
     const line=(P,vis,h,w,rgb,a,op,tail)=>{
@@ -294,7 +300,7 @@ class Stage{
       const t=now-p.t0;
       if(p.type==="smoke"){
         if(!sp||!sp.img)continue;
-        const g=1-Math.pow(1-clamp(t/.95,0,1),3),n=sp.cols*sp.rows,f=this.calm()?0:(now/sp.sec*n+p.seed)%n,i=Math.floor(f),sh=sheet(sp,sp.img,sp.cols,sp.rows,2*p.h*K);
+        const g=1-Math.pow(1-clamp(t/.95,0,1),3),n=sp.cols*sp.rows,f=this.calm()?0:(now/sp.sec*n+p.seed)%n,i=Math.floor(f),sh=sheet(sp,sp.img,sp.cols,sp.rows,2*p.h*K,this.warm());
         put(p,sh,sp.cols,sp.shd,i,(i+1)%n,f-i,p.h*(.45+.55*g),clamp(t/.18,0,1),false,g);
       }else{
         const F=typeof FX!=="undefined"&&FX[p.type];if(!F||!F.img)continue;
@@ -330,7 +336,7 @@ class Stage{
       const t=now-p.t0;
       if(p.type==="smoke"&&sp){
         const g=1-Math.pow(1-clamp(t/.95,0,1),3),s=sp.size*(p.r/sp.r)*(.45+.55*g),k=sp.cols*sp.rows,fr=this.calm()?0:((now/sp.sec*k+p.seed)%k);
-        this.quad("smoke",this.board(p.x,p.y,sp.z*(p.r/sp.r),s),[fr,sp.cols,sp.rows,p.r*1.2*g],[g,clamp(t/.18,0,1),0,0]);
+        this.quad("smoke",this.board(p.x,p.y,sp.z*(p.r/sp.r),s),[fr,sp.cols,sp.rows,p.r*1.2*g],[g,clamp(t/.18,0,1),this.warm(),0]);
       }else if(p.type==="molly"){const g=1-Math.pow(1-clamp(t/.7,0,1),2);this.quad("fire",this.board(p.x,p.y,.12,p.r*2.7,.22),[0,0,0,0],[g*.98,clamp(t/.15,0,1),0,0])}
       else if(p.type==="he"){ // lies on the floor, the ring is the real reach of the blast
         const R=this.heR(p)/this.unit,o=[];for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const c=this.abs(p.x+i*R,p.y+j*R,p.z);o.push(c[0]/50-1,1-c[1]/50,0,1,i,j,c[2],0)}
